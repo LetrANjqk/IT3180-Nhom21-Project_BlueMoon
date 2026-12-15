@@ -1,7 +1,7 @@
 # Phần mềm Quản lý và Thu phí Chung cư BlueMoon (v1.0)
 
 Dự án Bài tập lớn học phần **Nhập môn Công nghệ phần mềm (IT3180)** – Mã lớp: **172881**  
-**Đơn vị:** Nhóm 21
+**Đơn vị:** Nhóm 21  
 **Giảng viên hướng dẫn:** ThS. Nguyễn Mạnh Tuấn
 
 ---
@@ -24,19 +24,20 @@ Hệ thống ứng dụng Desktop hỗ trợ Ban quản trị chung cư BlueMoon
 
 ## 2. Công nghệ & Thư viện dùng chung
 
-- **Ngôn ngữ & Giao diện:** Java, JavaFX (`*.fxml`, `*.css`)
+- **Ngôn ngữ & Giao diện:** Java 17 LTS, JavaFX 17.0.12 (`*.fxml`, `*.css`)
+- **Quản lý build & Thư viện:** Apache Maven (`pom.xml`)
 - **Kiến trúc phần mềm:** MVC kết hợp Service Layer và tầng tiện ích `utils`  
   `View (JavaFX) → Controller → Service Layer → Model → MySQL Database`
-- **Cơ sở dữ liệu:** MySQL Server (9 bảng chuẩn 3NF, truy vấn bằng `PreparedStatement`, sử dụng kiểu `DECIMAL` / `BigDecimal` cho tiền tệ và diện tích)
+- **Cơ sở dữ liệu:** MySQL Server 8.0+ (9 bảng chuẩn 3NF, truy vấn bằng `PreparedStatement`, sử dụng kiểu `DECIMAL` / `BigDecimal` cho tiền tệ và diện tích)
 - **Quản lý mã nguồn:** Git & GitHub (Git Flow)
 
-### Thư viện bên thứ ba dùng chung (bắt buộc cài đặt đồng nhất)
+### Thư viện bên thứ ba dùng chung (tự động nạp qua `pom.xml`)
 
-| Thư viện | Mục đích sử dụng | Lớp sử dụng chính |
-| :--- | :--- | :--- |
-| **MySQL Connector/J** | Driver JDBC kết nối ứng dụng JavaFX với MySQL Server | `utils.MysqlConnection` |
-| **jBCrypt** | Băm và xác thực mật khẩu theo thuật toán BCrypt (NFR-002) | `utils.PasswordUtil` |
-| **Apache POI** | Xuất tệp Excel (`.xlsx`, UTF-8) cho báo cáo, thông báo thu, biên lai, công nợ và thống kê | `utils.ExcelExporter` |
+| Thư viện | Tọa độ Maven | Mục đích sử dụng | Lớp sử dụng chính |
+| :--- | :--- | :--- | :--- |
+| **MySQL Connector/J** | `com.mysql:mysql-connector-j:8.4.0` | Driver JDBC kết nối ứng dụng JavaFX với MySQL Server | `utils.MysqlConnection` |
+| **jBCrypt** | `org.mindrot:jbcrypt:0.4` | Băm và xác thực mật khẩu theo thuật toán BCrypt (NFR-002) | `utils.PasswordUtil` |
+| **Apache POI (OOXML)** | `org.apache.poi:poi-ooxml:5.2.5` | Xuất tệp Excel (`.xlsx`, UTF-8) cho báo cáo, thông báo thu, biên lai, công nợ và thống kê | `utils.ExcelExporter` |
 
 ---
 
@@ -46,9 +47,9 @@ Hệ thống ứng dụng Desktop hỗ trợ Ban quản trị chung cư BlueMoon
 IT3180-Nhom21-Project_BlueMoon/
 ├── database/
 │   └── bluemoon_schema.sql   # Script tạo 9 bảng MySQL, FK, index & dữ liệu mẫu
-├── docs/                     # Tài liệu dự án (Charter, WBS, Rủi ro, US, SRS, SDD)
+├── docs/                     # Tài liệu dự án (Charter, WBS, Rủi ro, US, SRS, SDD, sơ đồ)
 ├── src/
-│   ├── application/          # Main.java, application.css
+│   ├── application/          # Launcher.java, Main.java, application.css
 │   ├── views/                # Giao diện *.fxml, *.css: auth, hokhau, nhankhau,
 │   │                         # khoanthu, thuphi, thongke, admin
 │   ├── controllers/          # Auth, HoKhau, NhanKhau, KhoanThu, ThuPhi,
@@ -59,12 +60,56 @@ IT3180-Nhom21-Project_BlueMoon/
 │   │                         # BienDongNhanKhau, KhoanThu, KyThu, PhieuThu, NopTien
 │   └── utils/                # MysqlConnection, PasswordUtil,
 │                             # SessionManager, ExcelExporter
+├── test/
+│   └── CoreSmokeTest.java    # Kiểm thử khói kết nối MySQL, BCrypt, Session, AuditLog, Excel
+├── .gitignore                # Bỏ qua db.properties, target/, tệp biên dịch & cấu hình IDE
+├── db.properties.example     # Tệp mẫu cấu hình kết nối MySQL cục bộ
+├── pom.xml                   # Cấu hình Maven (JDK 17, JavaFX 17.0.12 và 3 thư viện)
 └── README.md
 ```
 
 ---
 
-## 4. Phạm vi chức năng phiên bản v1.0
+## 4. Hướng dẫn cài đặt & chạy nhanh (Quick Start)
+
+### Yêu cầu môi trường
+- **JDK 17 LTS**
+- **MySQL Server 8.0+** (chạy tại cổng `3306`)
+- **IDE:** IntelliJ IDEA hoặc VS Code (cài **Extension Pack for Java**), thiết lập bảng mã tệp `UTF-8`
+
+### Các bước thiết lập & khởi chạy
+
+1. **Khởi tạo cơ sở dữ liệu `bluemoon_db`:**
+   - Chạy tệp `database/bluemoon_schema.sql` trên MySQL Server (qua MySQL Workbench, MySQL Command Line Client hoặc extension Database Client trên VS Code) để tạo đủ 9 bảng và dữ liệu mẫu.
+2. **Cấu hình kết nối cục bộ:**
+   - Sao chép tệp `db.properties.example` thành `db.properties` ngay tại thư mục gốc dự án và điền mật khẩu `root` MySQL máy cá nhân:
+     ```properties
+     db.url=jdbc:mysql://localhost:3306/bluemoon_db?useSSL=false&serverTimezone=Asia/Ho_Chi_Minh&characterEncoding=UTF-8&allowPublicKeyRetrieval=true
+     db.user=root
+     db.password=MAT_KHAU_MYSQL_CUA_BAN
+     ```
+   - Tệp `db.properties` đã được khai báo trong `.gitignore`, **không** commit tệp này lên GitHub.
+3. **Kiểm tra khung nền tảng (Smoke Test):**
+   - Mở tệp `test/CoreSmokeTest.java` và chạy hàm `main` để xác nhận đạt đủ 5/5 ca kiểm thử (`ST-01`–`ST-05`).
+4. **Khởi chạy ứng dụng JavaFX:**
+   - **Trên VS Code:** Mở thư mục gốc dự án, mở tệp `src/application/Launcher.java` và bấm nút **Run** phía trên hàm `main`.
+   - **Trên IntelliJ IDEA / Terminal:** Mở dự án qua tệp `pom.xml` (**Open as Project**) rồi chạy `Launcher.java` hoặc thực thi lệnh:
+     ```bash
+     mvn javafx:run
+     ```
+
+### Tài khoản đăng nhập mẫu (dữ liệu seed)
+
+| Username | Mật khẩu | Vai trò (`role`) | Trạng thái |
+| :--- | :--- | :--- | :---: |
+| `admin_bqt` | `Admin@123` | `TRUONG_BQT` | `HOAT_DONG` |
+| `bqt_member` | `Bqt@12345` | `THANH_VIEN_BQT` | `HOAT_DONG` |
+| `thu_quy` | `ThuQuy@123` | `THU_QUY` | `HOAT_DONG` |
+| `bqt_pending` | `Pending@123` | `THANH_VIEN_BQT` | `CHO_DUYET` |
+
+---
+
+## 5. Phạm vi chức năng phiên bản v1.0
 
 Hệ thống gồm 6 phân hệ (15 Use Case `UC01`–`UC15`, ánh xạ 1–1 với `US-01`–`US-15`):
 
@@ -82,9 +127,10 @@ Hệ thống gồm 6 phân hệ (15 Use Case `UC01`–`UC15`, ánh xạ 1–1 v�
 
 ---
 
-## 5. Quy trình làm việc với Git
+## 6. Quy trình làm việc với Git
 
 - Không `push` trực tiếp lên nhánh `main` hoặc `develop`.
+- Không `commit` tệp cấu hình mật khẩu cục bộ (`db.properties`) hoặc thư mục biên dịch (`target/`).
 - Tạo nhánh mới từ `develop` theo quy ước: `feature/<ten-chuc-nang>`, `bugfix/<ten-loi>`, `chore/<ten-viec>`.
 - Cập nhật nhánh `develop` trước khi làm việc:
 
