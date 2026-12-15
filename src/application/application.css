@@ -1,0 +1,17 @@
+.root {
+    -fx-font-family: "Segoe UI", "Arial", sans-serif;
+    -fx-font-size: 13px;
+    -fx-background-color: #F4F7FA;
+}
+
+.money-col {
+    -fx-alignment: CENTER-RIGHT;
+}
+
+.text-col {
+    -fx-alignment: CENTER-LEFT;
+}
+
+.center-col {
+    -fx-alignment: CENTER;
+}
