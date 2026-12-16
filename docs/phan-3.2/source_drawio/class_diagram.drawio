@@ -1,0 +1,272 @@
+<mxfile host="app.diagrams.net" agent="opencode" pages="2">
+  <diagram id="page1" name="class_diagram">
+    <mxGraphModel dx="1567" dy="1220" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1540" pageHeight="1054" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="c3" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;fontSize=11;spacingLeft=8;spacingTop=4;fillColor=#FFFFFF;strokeColor=#1F4D2E;strokeWidth=1.5;" value="&lt;div style=&quot;text-align:center&quot;&gt;&lt;font style=&quot;font-size:9px&quot;&gt;&lt;i&gt;«Controller»&lt;/i&gt;&lt;/font&gt;&lt;br&gt;&lt;b&gt;KhoanThuController&lt;/b&gt;&lt;/div&gt;&lt;hr size=&quot;1&quot;&gt;&lt;div style=&quot;text-align:left&quot;&gt;- khoanThuService: KhoanThuService&lt;/div&gt;&lt;hr size=&quot;1&quot;&gt;&lt;div style=&quot;text-align:left&quot;&gt;+ taiDanhMucKhoanThu(): List&amp;lt;KhoanThu&amp;gt;&lt;br&gt;+ taoKhoanThuBatBuoc(ten, donGia, ngayHieuLuc,&lt;br&gt;   moTa): boolean&lt;br&gt;+ suaDonGiaKhoanThu(id, donGiaMoi, ngayHieuLuc): boolean&lt;br&gt;+ taoDotDongGopTuNguyen(tenQuy, ngayBatDau,&lt;br&gt;   ngayKetThuc, moTa): boolean&lt;br&gt;+ lapKyThu(thang, nam, hanNop, ghiChu): KyThu&lt;br&gt;+ xuatThongBaoThu(kyThuId, outputFile): boolean&lt;/div&gt;" vertex="1">
+          <mxGeometry height="182" width="515" x="25" y="25" as="geometry" />
+        </mxCell>
+        <mxCell id="c4" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;fontSize=11;spacingLeft=8;spacingTop=4;fillColor=#FFFFFF;strokeColor=#1F4D2E;strokeWidth=1.5;" value="&lt;div style=&quot;text-align:center&quot;&gt;&lt;font style=&quot;font-size:9px&quot;&gt;&lt;i&gt;«Controller»&lt;/i&gt;&lt;/font&gt;&lt;br&gt;&lt;b&gt;ThuPhiController&lt;/b&gt;&lt;/div&gt;&lt;hr size=&quot;1&quot;&gt;&lt;div style=&quot;text-align:left&quot;&gt;- thuPhiService: ThuPhiService&lt;/div&gt;&lt;hr size=&quot;1&quot;&gt;&lt;div style=&quot;text-align:left&quot;&gt;+ timPhieuChuaNop(maCanHo, tenChuHo): List&amp;lt;PhieuThu&amp;gt;&lt;br&gt;+ ghiNhanKhoanNop(phieuThuId, hoKhauId, khoanThuId,&lt;br&gt;   soTienNop, ngayNop, nguoiNop, hinhThuc): NopTien&lt;br&gt;+ suaKhoanNop(nopTienId, soTienMoi, lyDo): boolean&lt;br&gt;+ huyKhoanNop(nopTienId, lyDo): boolean&lt;br&gt;+ taiDanhSachCongNo(kyThuId, khoanThuId,&lt;br&gt;   trangThai): List&amp;lt;CongNoItem&amp;gt;&lt;br&gt;+ xuatExcelCongNo(rows, outputFile): boolean&lt;/div&gt;" vertex="1">
+          <mxGeometry height="182" width="515" x="575" y="25" as="geometry" />
+        </mxCell>
+        <mxCell id="c5" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;fontSize=11;spacingLeft=8;spacingTop=4;fillColor=#FFFFFF;strokeColor=#6B4400;strokeWidth=1.5;" value="&lt;div style=&quot;text-align:center&quot;&gt;&lt;font style=&quot;font-size:9px&quot;&gt;&lt;i&gt;«Service»&lt;/i&gt;&lt;/font&gt;&lt;br&gt;&lt;b&gt;KhoanThuService&lt;/b&gt;&lt;/div&gt;&lt;hr size=&quot;1&quot;&gt;&lt;div style=&quot;text-align:left&quot;&gt;- auditLogService: AuditLogService&lt;br&gt;- excelExporter: ExcelExporter&lt;/div&gt;&lt;hr size=&quot;1&quot;&gt;&lt;div style=&quot;text-align:left&quot;&gt;+ getAllKhoanThu(): List&amp;lt;KhoanThu&amp;gt;&lt;br&gt;+ getKhoanThuById(id): KhoanThu&lt;br&gt;+ createKhoanThuBatBuoc(kt, userId): int&lt;br&gt;+ updateDonGia(id, donGiaMoi, ngayHieuLuc, userId): void&lt;br&gt;+ createDotTuNguyen(dot, userId): int&lt;br&gt;+ lapKyThu(thang, nam, hanNop,&lt;br&gt;   ghiChu, userId): KyThu&lt;br&gt;+ tinhPhi(donGia, dienTich): BigDecimal&lt;br&gt;+ xuatThongBaoThu(kyThuId, outputFile): boolean&lt;/div&gt;" vertex="1">
+          <mxGeometry height="208" width="515" x="25" y="269" as="geometry" />
+        </mxCell>
+        <mxCell id="c6" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;fontSize=11;spacingLeft=8;spacingTop=4;fillColor=#FFFFFF;strokeColor=#6B4400;strokeWidth=1.5;" value="&lt;div style=&quot;text-align:center&quot;&gt;&lt;font style=&quot;font-size:9px&quot;&gt;&lt;i&gt;«Service»&lt;/i&gt;&lt;/font&gt;&lt;br&gt;&lt;b&gt;ThuPhiService&lt;/b&gt;&lt;/div&gt;&lt;hr size=&quot;1&quot;&gt;&lt;div style=&quot;text-align:left&quot;&gt;- auditLogService: AuditLogService&lt;br&gt;- excelExporter: ExcelExporter&lt;/div&gt;&lt;hr size=&quot;1&quot;&gt;&lt;div style=&quot;text-align:left&quot;&gt;+ getPhieuThuCanThu(hoKhauId): List&amp;lt;PhieuThu&amp;gt;&lt;br&gt;+ getCongNo(kyThuId, khoanThuId,&lt;br&gt;   trangThai): List&amp;lt;CongNoItem&amp;gt;&lt;br&gt;+ recordPayment(phieuThuId, hoKhauId, khoanThuId,&lt;br&gt;   soTienNop, ngayNop, nguoiNop, hinhThuc, userId): NopTien&lt;br&gt;+ generateReceiptNumber(ngayNop): String&lt;br&gt;+ adjustPayment(nopTienId, soTienMoi, lyDo, userId): void&lt;br&gt;+ cancelPayment(nopTienId, lyDo, userId): void&lt;br&gt;+ xuatExcelCongNo(rows, outputFile): boolean&lt;/div&gt;" vertex="1">
+          <mxGeometry height="208" width="515" x="575" y="269" as="geometry" />
+        </mxCell>
+        <mxCell id="c7" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;fontSize=11;spacingLeft=8;spacingTop=4;fillColor=#FFFFFF;strokeColor=#17324D;strokeWidth=1.5;" value="&lt;div style=&quot;text-align:center&quot;&gt;&lt;font style=&quot;font-size:9px&quot;&gt;&lt;i&gt;«Entity»&lt;/i&gt;&lt;/font&gt;&lt;br&gt;&lt;b&gt;KhoanThu&lt;/b&gt;&lt;/div&gt;&lt;hr size=&quot;1&quot;&gt;&lt;div style=&quot;text-align:left&quot;&gt;- id: int&lt;br&gt;- maKhoanThu: String&lt;br&gt;- tenKhoanThu: String&lt;br&gt;- loaiKhoanThu: String&lt;br&gt;- donGia: BigDecimal&lt;br&gt;- ngayHieuLuc: LocalDate&lt;br&gt;- ngayKetThuc: LocalDate&lt;br&gt;- trangThai: String&lt;br&gt;- moTa: String&lt;/div&gt;&lt;hr size=&quot;1&quot;&gt;&lt;div style=&quot;text-align:left&quot;&gt;+ isBatBuoc(): boolean&lt;br&gt;+ isTuNguyen(): boolean&lt;br&gt;+ isDangApDung(): boolean&lt;/div&gt;" vertex="1">
+          <mxGeometry height="221" width="235" x="25" y="539" as="geometry" />
+        </mxCell>
+        <mxCell id="c8" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;fontSize=11;spacingLeft=8;spacingTop=4;fillColor=#FFFFFF;strokeColor=#17324D;strokeWidth=1.5;" value="&lt;div style=&quot;text-align:center&quot;&gt;&lt;font style=&quot;font-size:9px&quot;&gt;&lt;i&gt;«Entity»&lt;/i&gt;&lt;/font&gt;&lt;br&gt;&lt;b&gt;KyThu&lt;/b&gt;&lt;/div&gt;&lt;hr size=&quot;1&quot;&gt;&lt;div style=&quot;text-align:left&quot;&gt;- id: int&lt;br&gt;- thang: int&lt;br&gt;- nam: int&lt;br&gt;- hanNop: LocalDate&lt;br&gt;- ngayLap: LocalDate&lt;br&gt;- nguoiLapId: int&lt;br&gt;- ghiChu: String&lt;/div&gt;&lt;hr size=&quot;1&quot;&gt;&lt;div style=&quot;text-align:left&quot;&gt;+ getKyLabel(): String&lt;br&gt;+ isQuaHan(ngay: LocalDate): boolean&lt;br&gt;+ soNgayQuaHan(ngay: LocalDate): long&lt;/div&gt;" vertex="1">
+          <mxGeometry height="195" width="235" x="295" y="539" as="geometry" />
+        </mxCell>
+        <mxCell id="c9" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;fontSize=11;spacingLeft=8;spacingTop=4;fillColor=#FFFFFF;strokeColor=#17324D;strokeWidth=1.5;" value="&lt;div style=&quot;text-align:center&quot;&gt;&lt;font style=&quot;font-size:9px&quot;&gt;&lt;i&gt;«Entity»&lt;/i&gt;&lt;/font&gt;&lt;br&gt;&lt;b&gt;PhieuThu&lt;/b&gt;&lt;/div&gt;&lt;hr size=&quot;1&quot;&gt;&lt;div style=&quot;text-align:left&quot;&gt;- id: int&lt;br&gt;- kyThuId: int&lt;br&gt;- hoKhauId: int&lt;br&gt;- khoanThuId: int&lt;br&gt;- donGiaApDung: BigDecimal&lt;br&gt;- dienTichApDung: BigDecimal&lt;br&gt;- soTienPhaiNop: BigDecimal&lt;br&gt;- soTienDaNop: BigDecimal&lt;br&gt;- trangThai: String&lt;/div&gt;&lt;hr size=&quot;1&quot;&gt;&lt;div style=&quot;text-align:left&quot;&gt;+ soTienConThieu(): BigDecimal&lt;br&gt;+ isDaNopDu(): boolean&lt;br&gt;+ capNhatTrangThai(): void&lt;/div&gt;" vertex="1">
+          <mxGeometry height="221" width="235" x="565" y="539" as="geometry" />
+        </mxCell>
+        <mxCell id="c10" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;fontSize=11;spacingLeft=8;spacingTop=4;fillColor=#FFFFFF;strokeColor=#17324D;strokeWidth=1.5;" value="&lt;div style=&quot;text-align:center&quot;&gt;&lt;font style=&quot;font-size:9px&quot;&gt;&lt;i&gt;«Entity»&lt;/i&gt;&lt;/font&gt;&lt;br&gt;&lt;b&gt;NopTien&lt;/b&gt;&lt;/div&gt;&lt;hr size=&quot;1&quot;&gt;&lt;div style=&quot;text-align:left&quot;&gt;- id: int&lt;br&gt;- maBienLai: String&lt;br&gt;- phieuThuId: Integer&lt;br&gt;- hoKhauId: int&lt;br&gt;- khoanThuId: int&lt;br&gt;- nguoiNop: String&lt;br&gt;- soTienNop: BigDecimal&lt;br&gt;- ngayNop: LocalDate&lt;br&gt;- hinhThuc: String&lt;br&gt;- nguoiThuId: int&lt;br&gt;- trangThai: String&lt;br&gt;- lyDoDieuChinh: String&lt;br&gt;- createdAt: LocalDateTime&lt;/div&gt;&lt;hr size=&quot;1&quot;&gt;&lt;div style=&quot;text-align:left&quot;&gt;+ isHopLe(): boolean&lt;br&gt;+ isDaHuy(): boolean&lt;/div&gt;" vertex="1">
+          <mxGeometry height="259" width="235" x="835" y="539" as="geometry" />
+        </mxCell>
+        <mxCell id="c11" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;fontSize=11;spacingLeft=8;spacingTop=4;fillColor=#FFFFFF;strokeColor=#3A2C66;strokeWidth=1.5;" value="&lt;div style=&quot;text-align:center&quot;&gt;&lt;font style=&quot;font-size:9px&quot;&gt;&lt;i&gt;«Utils – dùng chung»&lt;/i&gt;&lt;/font&gt;&lt;br&gt;&lt;b&gt;SessionManager&lt;/b&gt;&lt;/div&gt;&lt;hr size=&quot;1&quot;&gt;&lt;div style=&quot;text-align:left&quot;&gt;- currentUser: User&lt;/div&gt;&lt;hr size=&quot;1&quot;&gt;&lt;div style=&quot;text-align:left&quot;&gt;+ setCurrentUser(user: User): void&lt;br&gt;+ getCurrentUser(): User&lt;br&gt;+ getCurrentUserId(): int&lt;br&gt;+ hasRole(role: String): boolean&lt;br&gt;+ clearSession(): void&lt;/div&gt;" vertex="1">
+          <mxGeometry height="144" width="395" x="1120" y="25" as="geometry" />
+        </mxCell>
+        <mxCell id="c12" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;fontSize=11;spacingLeft=8;spacingTop=4;fillColor=#FFFFFF;strokeColor=#6B4400;strokeWidth=1.5;" value="&lt;div style=&quot;text-align:center&quot;&gt;&lt;font style=&quot;font-size:9px&quot;&gt;&lt;i&gt;«Service – dùng chung»&lt;/i&gt;&lt;/font&gt;&lt;br&gt;&lt;b&gt;AuditLogService&lt;/b&gt;&lt;/div&gt;&lt;hr size=&quot;1&quot;&gt;&lt;div style=&quot;text-align:left&quot;&gt;&lt;/div&gt;&lt;hr size=&quot;1&quot;&gt;&lt;div style=&quot;text-align:left&quot;&gt;+ log(userId: int, hanhDong: String, doiTuong: String,&lt;br&gt;   doiTuongId: Integer, giaTriTruoc: String,&lt;br&gt;   giaTriSau: String, lyDo: String): void&lt;br&gt;+ getLogs(userId: Integer, hanhDong: String,&lt;br&gt;   tuNgay: LocalDate, denNgay: LocalDate): List&amp;lt;AuditLog&amp;gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="144" width="395" x="1120" y="269" as="geometry" />
+        </mxCell>
+        <mxCell id="c13" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;fontSize=11;spacingLeft=8;spacingTop=4;fillColor=#FFFFFF;strokeColor=#3A2C66;strokeWidth=1.5;" value="&lt;div style=&quot;text-align:center&quot;&gt;&lt;font style=&quot;font-size:9px&quot;&gt;&lt;i&gt;«Utils – dùng chung»&lt;/i&gt;&lt;/font&gt;&lt;br&gt;&lt;b&gt;ExcelExporter&lt;/b&gt;&lt;/div&gt;&lt;hr size=&quot;1&quot;&gt;&lt;div style=&quot;text-align:left&quot;&gt;&lt;/div&gt;&lt;hr size=&quot;1&quot;&gt;&lt;div style=&quot;text-align:left&quot;&gt;+ exportTable(title: String, headers: List&amp;lt;String&amp;gt;,&lt;br&gt;   rows: List&amp;lt;List&amp;lt;String&amp;gt;&amp;gt;, outputFile: File): boolean&lt;/div&gt;" vertex="1">
+          <mxGeometry height="106" width="395" x="1120" y="435" as="geometry" />
+        </mxCell>
+        <mxCell id="c14" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;fontSize=11;spacingLeft=8;spacingTop=4;fillColor=#FFFFFF;strokeColor=#3A2C66;strokeWidth=1.5;" value="&lt;div style=&quot;text-align:center&quot;&gt;&lt;font style=&quot;font-size:9px&quot;&gt;&lt;i&gt;«Utils – dùng chung»&lt;/i&gt;&lt;/font&gt;&lt;br&gt;&lt;b&gt;MysqlConnection&lt;/b&gt;&lt;/div&gt;&lt;hr size=&quot;1&quot;&gt;&lt;div style=&quot;text-align:left&quot;&gt;&lt;/div&gt;&lt;hr size=&quot;1&quot;&gt;&lt;div style=&quot;text-align:left&quot;&gt;+ getConnection(): Connection&lt;br&gt;+ closeConnection(conn: Connection): void&lt;/div&gt;" vertex="1">
+          <mxGeometry height="106" width="395" x="1120" y="563" as="geometry" />
+        </mxCell>
+        <mxCell id="c15" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;fontSize=11;spacingLeft=8;spacingTop=4;fillColor=#FFFFFF;strokeColor=#777777;strokeWidth=1.5;" value="&lt;div style=&quot;text-align:center&quot;&gt;&lt;font style=&quot;font-size:9px&quot;&gt;&lt;i&gt;«Entity – phân hệ E2 (tham chiếu)»&lt;/i&gt;&lt;/font&gt;&lt;br&gt;&lt;b&gt;HoKhau&lt;/b&gt;&lt;/div&gt;&lt;hr size=&quot;1&quot;&gt;&lt;div style=&quot;text-align:left&quot;&gt;- id: int&lt;br&gt;- maCanHo: String&lt;br&gt;- tenChuHo: String&lt;br&gt;- dienTich: BigDecimal&lt;br&gt;- soDienThoai: String&lt;br&gt;- trangThai: String&lt;/div&gt;&lt;hr size=&quot;1&quot;&gt;&lt;div style=&quot;text-align:left&quot;&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="157" width="395" x="1120" y="692" as="geometry" />
+        </mxCell>
+        <mxCell id="c16" parent="1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;fontSize=11;spacingLeft=8;spacingTop=4;fillColor=#FFFFFF;strokeColor=#155E52;strokeWidth=1.5;" value="&lt;div style=&quot;text-align:center&quot;&gt;&lt;font style=&quot;font-size:9px&quot;&gt;&lt;i&gt;«DTO – dòng danh sách công nợ»&lt;/i&gt;&lt;/font&gt;&lt;br&gt;&lt;b&gt;CongNoItem&lt;/b&gt;&lt;/div&gt;&lt;hr size=&quot;1&quot;&gt;&lt;div style=&quot;text-align:left&quot;&gt;  maCanHo: String        tenChuHo: String&lt;br&gt;  soDienThoai: String    tenKhoanThu: String&lt;br&gt;  soTienPhaiNop: BigDecimal   soTienDaNop: BigDecimal&lt;br&gt;  soTienConThieu: BigDecimal  soNgayQuaHan: long&lt;/div&gt;&lt;hr size=&quot;1&quot;&gt;&lt;div style=&quot;text-align:left&quot;&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="131" width="500" x="25" y="832" as="geometry" />
+        </mxCell>
+        <mxCell id="c17" edge="1" parent="1" style="endArrow=open;endSize=8;dashed=1;dashPattern=6 4;html=1;strokeWidth=1.2;strokeColor=#17324D;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="180" y="207" as="sourcePoint" />
+            <mxPoint x="180" y="269" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c18" edge="1" parent="1" style="endArrow=open;endSize=8;dashed=1;dashPattern=6 4;html=1;strokeWidth=1.2;strokeColor=#17324D;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="730" y="207" as="sourcePoint" />
+            <mxPoint x="730" y="269" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c19" edge="1" parent="1" style="endArrow=open;endSize=8;dashed=1;dashPattern=6 4;html=1;strokeWidth=1.2;strokeColor=#17324D;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1090" y="97" as="sourcePoint" />
+            <mxPoint x="1120" y="97" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c20" edge="1" parent="1" style="endArrow=open;endSize=8;dashed=1;dashPattern=6 4;html=1;strokeWidth=1.2;strokeColor=#17324D;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="504" y="218" />
+              <mxPoint x="1102" y="218" />
+              <mxPoint x="1102" y="129" />
+            </Array>
+            <mxPoint x="504" y="207" as="sourcePoint" />
+            <mxPoint x="1120" y="129" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c21" edge="1" parent="1" style="endArrow=open;endSize=8;dashed=1;dashPattern=6 4;html=1;strokeWidth=1.2;strokeColor=#17324D;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="149" y="477" as="sourcePoint" />
+            <mxPoint x="147" y="539" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c22" edge="1" parent="1" style="endArrow=open;endSize=8;dashed=1;dashPattern=6 4;html=1;strokeWidth=1.2;strokeColor=#17324D;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="308" y="477" as="sourcePoint" />
+            <mxPoint x="309" y="539" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c23" edge="1" parent="1" style="endArrow=open;endSize=8;dashed=1;dashPattern=6 4;html=1;strokeWidth=1.2;strokeColor=#17324D;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="504" y="477" as="sourcePoint" />
+            <mxPoint x="586" y="539" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c24" edge="1" parent="1" style="endArrow=open;endSize=8;dashed=1;dashPattern=6 4;html=1;strokeWidth=1.2;strokeColor=#17324D;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="601" y="477" as="sourcePoint" />
+            <mxPoint x="652" y="539" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c25" edge="1" parent="1" style="endArrow=open;endSize=8;dashed=1;dashPattern=6 4;html=1;strokeWidth=1.2;strokeColor=#17324D;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="925" y="477" as="sourcePoint" />
+            <mxPoint x="901" y="539" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c26" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=1.2;strokeColor=#17324D;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="344" y="269" as="sourcePoint" />
+            <mxPoint x="344" y="249" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c27" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=1.2;strokeColor=#17324D;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="894" y="269" as="sourcePoint" />
+            <mxPoint x="894" y="249" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c28" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=1.2;strokeColor=#17324D;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="344" y="249" as="sourcePoint" />
+            <mxPoint x="1097" y="249" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c29" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=1.2;strokeColor=#17324D;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1097" y="249" as="sourcePoint" />
+            <mxPoint x="1097" y="639" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c30" edge="1" parent="1" style="endArrow=open;endSize=8;dashed=1;dashPattern=6 4;html=1;strokeWidth=1.2;strokeColor=#17324D;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1097" y="364" as="sourcePoint" />
+            <mxPoint x="1120" y="364" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c31" edge="1" parent="1" style="endArrow=open;endSize=8;dashed=1;dashPattern=6 4;html=1;strokeWidth=1.2;strokeColor=#17324D;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1097" y="503" as="sourcePoint" />
+            <mxPoint x="1120" y="503" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c32" edge="1" parent="1" style="endArrow=open;endSize=8;dashed=1;dashPattern=6 4;html=1;strokeWidth=1.2;strokeColor=#17324D;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1097" y="639" as="sourcePoint" />
+            <mxPoint x="1120" y="639" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c33" edge="1" parent="1" style="endArrow=open;endSize=8;dashed=1;dashPattern=6 4;html=1;strokeWidth=1.2;strokeColor=#17324D;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1090" y="313" as="sourcePoint" />
+            <mxPoint x="1120" y="313" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c34" edge="1" parent="1" style="endArrow=open;endSize=8;dashed=1;dashPattern=6 4;html=1;strokeWidth=1.2;strokeColor=#17324D;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1090" y="459" as="sourcePoint" />
+            <mxPoint x="1120" y="459" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c35" edge="1" parent="1" style="endArrow=open;endSize=8;dashed=1;dashPattern=6 4;html=1;strokeWidth=1.2;strokeColor=#17324D;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1085" y="593" />
+            </Array>
+            <mxPoint x="1085" y="477" as="sourcePoint" />
+            <mxPoint x="1120" y="593" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c36" edge="1" parent="1" style="endArrow=open;endSize=8;dashed=1;dashPattern=6 4;html=1;strokeWidth=1.2;strokeColor=#17324D;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="545" y="125" />
+              <mxPoint x="545" y="862" />
+            </Array>
+            <mxPoint x="575" y="125" as="sourcePoint" />
+            <mxPoint x="525" y="862" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c37" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=1.2;strokeColor=#17324D;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="575" y="384" as="sourcePoint" />
+            <mxPoint x="545" y="384" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c38" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=1.2;strokeColor=#222222;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="530" y="621" as="sourcePoint" />
+            <mxPoint x="565" y="632" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c39" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=1.2;strokeColor=#222222;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="800" y="632" as="sourcePoint" />
+            <mxPoint x="835" y="648" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c40" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=1.2;strokeColor=#222222;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="190" y="815" />
+              <mxPoint x="694" y="815" />
+            </Array>
+            <mxPoint x="190" y="760" as="sourcePoint" />
+            <mxPoint x="694" y="760" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c41" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=1.2;strokeColor=#222222;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1120" y="739" as="sourcePoint" />
+            <mxPoint x="1070" y="739" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c42" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=1.2;strokeColor=#222222;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1238" y="868" />
+              <mxPoint x="776" y="868" />
+            </Array>
+            <mxPoint x="1238" y="848" as="sourcePoint" />
+            <mxPoint x="776" y="760" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c43" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;fontSize=12;fontFamily=Helvetica;fontColor=#10233A;fontSize=10;" value="1" vertex="1">
+          <mxGeometry height="18" width="30" x="533" y="604" as="geometry" />
+        </mxCell>
+        <mxCell id="c44" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;fontSize=12;fontFamily=Helvetica;fontColor=#10233A;fontSize=10;" value="0..*" vertex="1">
+          <mxGeometry height="18" width="40" x="570" y="604" as="geometry" />
+        </mxCell>
+        <mxCell id="c45" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;fontSize=12;fontFamily=Helvetica;fontColor=#10233A;fontSize=10;" value="1" vertex="1">
+          <mxGeometry height="18" width="30" x="802" y="604" as="geometry" />
+        </mxCell>
+        <mxCell id="c46" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;fontSize=12;fontFamily=Helvetica;fontColor=#10233A;fontSize=10;" value="0..*" vertex="1">
+          <mxGeometry height="18" width="40" x="840" y="604" as="geometry" />
+        </mxCell>
+        <mxCell id="c47" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;fontSize=12;fontFamily=Helvetica;fontColor=#10233A;fontSize=10;" value="1" vertex="1">
+          <mxGeometry height="18" width="30" x="194" y="796" as="geometry" />
+        </mxCell>
+        <mxCell id="c48" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;fontSize=12;fontFamily=Helvetica;fontColor=#10233A;fontSize=10;" value="0..*" vertex="1">
+          <mxGeometry height="18" width="40" x="672" y="796" as="geometry" />
+        </mxCell>
+        <mxCell id="c49" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;fontSize=12;fontFamily=Helvetica;fontColor=#10233A;fontSize=10;" value="0..*" vertex="1">
+          <mxGeometry height="18" width="40" x="1073" y="722" as="geometry" />
+        </mxCell>
+        <mxCell id="c50" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;fontSize=12;fontFamily=Helvetica;fontColor=#10233A;fontSize=10;" value="1" vertex="1">
+          <mxGeometry height="18" width="30" x="1105" y="722" as="geometry" />
+        </mxCell>
+        <mxCell id="c51" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;fontSize=12;fontFamily=Helvetica;fontColor=#10233A;fontSize=10;" value="1" vertex="1">
+          <mxGeometry height="18" width="30" x="1244" y="849" as="geometry" />
+        </mxCell>
+        <mxCell id="c52" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;fontSize=12;fontFamily=Helvetica;fontColor=#10233A;fontSize=10;" value="0..*" vertex="1">
+          <mxGeometry height="18" width="40" x="752" y="849" as="geometry" />
+        </mxCell>
+        <mxCell id="c53" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FBFCFE;strokeColor=#B8C4D4;" value="" vertex="1">
+          <mxGeometry height="142" width="515" x="585" y="882" as="geometry" />
+        </mxCell>
+        <mxCell id="c54" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;fontSize=12;fontFamily=Helvetica;fontColor=#10233A;fontSize=10;" value="Quan hệ phụ thuộc (nét đứt, mũi tên mở): Controller → Service; Service → Model, AuditLogService, ExcelExporter, MysqlConnection. Controller → SessionManager (lấy userId theo phiên đăng nhập).&lt;br&gt;Liên kết 1 – N (nét liền, khóa ngoại): KyThu–PhieuThu, KhoanThu–PhieuThu, PhieuThu–NopTien, HoKhau–PhieuThu/NopTien.&lt;br&gt;FK khác: nop_tien.khoan_thu_id → khoan_thu(id); ky_thu.nguoi_lap_id, nop_tien.nguoi_thu_id → users(id) (E1); ky_thu có UNIQUE(thang, nam)." vertex="1">
+          <mxGeometry height="130" width="495" x="594" y="890" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="L45Xxm2-PIu5IHgBg2WG" name="Trang-2">
+    <mxGraphModel dx="1081" dy="842" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
