@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<BorderPane prefHeight="800.0" prefWidth="1440.0" stylesheets="@../../application/application.css"
+            xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1">
+
+    <!-- Left Sidebar Navigation (248px) -->
+    <left>
+        <VBox styleClass="sidebar">
+            <!-- Brand Header -->
+            <HBox alignment="CENTER_LEFT" spacing="12.0" styleClass="sidebar-brand-box">
+                <StackPane styleClass="brand-icon-box">
+                    <Label styleClass="brand-icon-text" text="BM"/>
+                </StackPane>
+                <VBox alignment="CENTER_LEFT" spacing="1.0">
+                    <Label styleClass="sidebar-brand-title" text="BLUEMOON"/>
+                    <Label styleClass="sidebar-brand-sub" text="Quản lý Chung cư"/>
+                </VBox>
+            </HBox>
+
+            <!-- Scrollable Grouped Navigation (prevents clipping on 720p/125% DPI screens) -->
+            <ScrollPane fitToWidth="true" hbarPolicy="NEVER" vbarPolicy="AS_NEEDED"
+                        styleClass="sidebar-scroll" VBox.vgrow="ALWAYS">
+                <content>
+                    <VBox spacing="2.0" styleClass="sidebar-nav-box">
+                        <Label styleClass="nav-group-label" text="TỔNG QUAN"/>
+                        <Button fx:id="btnNavDashboard" styleClass="nav-btn-active" text="Trang chủ"/>
+
+                        <Label fx:id="lblGroupDanCu" styleClass="nav-group-label" text="CƯ DÂN &amp; CĂN HỘ"/>
+                        <Button fx:id="btnNavHoKhau" styleClass="nav-btn" text="Hộ gia đình"/>
+                        <Button fx:id="btnNavNhanKhau" styleClass="nav-btn" text="Nhân khẩu"/>
+                        <Button fx:id="btnNavBienDong" styleClass="nav-btn" text="Biến động &amp; Báo cáo"/>
+
+                        <Label styleClass="nav-group-label" text="TÀI CHÍNH &amp; THU PHÍ"/>
+                        <Button fx:id="btnNavKhoanThu" styleClass="nav-btn" text="Khoản thu"/>
+                        <Button fx:id="btnNavKyThu" styleClass="nav-btn" text="Lập kỳ thu"/>
+                        <Button fx:id="btnNavThuPhi" styleClass="nav-btn" text="Thu phí &amp; Biên lai"/>
+                        <Button fx:id="btnNavCongNo" styleClass="nav-btn" text="Theo dõi công nợ"/>
+
+                        <Label styleClass="nav-group-label" text="TRA CỨU &amp; HỆ THỐNG"/>
+                        <Button fx:id="btnNavTraCuu" styleClass="nav-btn" text="Tra cứu"/>
+                        <Button fx:id="btnNavThongKe" styleClass="nav-btn" text="Thống kê thu"/>
+                        <Button fx:id="btnNavAdmin" styleClass="nav-btn" text="Quản trị &amp; Nhật ký"/>
+                        <Button fx:id="btnNavProfile" styleClass="nav-btn" text="Tài khoản cá nhân"/>
+                    </VBox>
+                </content>
+            </ScrollPane>
+
+            <!-- Sidebar Footer Meta (Always visible at bottom) -->
+            <VBox styleClass="sidebar-footer">
+                <VBox spacing="4.0" styleClass="sidebar-meta-card">
+                    <HBox alignment="CENTER_LEFT">
+                        <Label styleClass="sidebar-meta-label" text="Kỳ thu hiện hành"/>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <Label fx:id="lblSidebarKyThu" styleClass="sidebar-meta-val" text="11/2026"/>
+                    </HBox>
+                    <HBox alignment="CENTER_LEFT">
+                        <Label styleClass="sidebar-meta-label" text="Quy mô quản lý"/>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <Label fx:id="lblSidebarQuyMo" styleClass="sidebar-meta-val" text="11 hộ • 23 NK"/>
+                    </HBox>
+                </VBox>
+            </VBox>
+        </VBox>
+    </left>
+
+    <!-- Right Main Workspace: Top Header + Dynamic Center Content -->
+    <center>
+        <BorderPane>
+            <top>
+                <HBox alignment="CENTER_LEFT" fillHeight="false" spacing="14.0" styleClass="top-header">
+                    <VBox alignment="CENTER_LEFT" spacing="1.0">
+                        <Label fx:id="lblPageTitle" styleClass="header-title" text="Trang chủ tổng quan"/>
+                        <Label fx:id="lblPageSubtitle" styleClass="header-subtitle"
+                               text="Tổng hợp tình hình dân cư, tiến độ thu phí Kỳ 11/2026 và các đầu việc cần xử lý"/>
+                    </VBox>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <HBox alignment="CENTER_LEFT" spacing="8.0" styleClass="user-pill-box">
+                        <Label fx:id="lblUserAvatar" styleClass="user-avatar" text="AD"/>
+                        <Label fx:id="lblUserBadge" styleClass="user-pill" text="Trưởng BQT (admin_bqt)"/>
+                    </HBox>
+                    <Button fx:id="btnLogout" styleClass="btn-danger-outline" text="Đăng xuất"/>
+                </HBox>
+            </top>
+
+            <center>
+                <ScrollPane fitToWidth="true" hbarPolicy="NEVER" styleClass="content-scroll">
+                    <content>
+                        <StackPane fx:id="contentArea"/>
+                    </content>
+                </ScrollPane>
+            </center>
+        </BorderPane>
+    </center>
+</BorderPane>
