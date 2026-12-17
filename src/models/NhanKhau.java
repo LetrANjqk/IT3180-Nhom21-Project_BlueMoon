@@ -14,7 +14,13 @@ public class NhanKhau {
     private String ngheNghiep;
     private String trangThai;
     private LocalDateTime updatedAt;
-
+    private static String escapeJson(String s) {
+        if (s == null) return "";
+        return s.replace("\\", "\\\\")
+                .replace("\"", "\\\"")
+                .replace("\n", "\\n")
+                .replace("\r", "\\r");
+    }
     public NhanKhau() {}
 
     public NhanKhau(int id, int hoKhauId, String hoTen, LocalDate ngaySinh, String gioiTinh,
@@ -52,4 +58,35 @@ public class NhanKhau {
     public void setTrangThai(String trangThai) { this.trangThai = trangThai; }
     public LocalDateTime getUpdatedAt() { return updatedAt; }
     public void setUpdatedAt(LocalDateTime updatedAt) { this.updatedAt = updatedAt; }
+
+    public boolean isDangCuTru() {
+        return this.trangThai != null && !"KHONG_CON_CU_TRU".equalsIgnoreCase(this.trangThai);
+    }
+
+
+    public boolean isChuHo() {
+        return this.quanHeChuHo != null
+                && "Chủ hộ".equalsIgnoreCase(this.quanHeChuHo.trim())
+                && isDangCuTru();
+    }
+
+    public String toAuditJson() {
+        String maskedCccd = (cccd != null && cccd.length() == 12)
+                ? "\"" + cccd.substring(0, 3) + "******" + cccd.substring(9) + "\""
+                : "null";
+        return String.format(
+                "{\"id\":%d,\"ho_khau_id\":%d,\"ho_ten\":\"%s\",\"ngay_sinh\":%s,"
+                        + "\"gioi_tinh\":\"%s\",\"cccd\":%s,\"quan_he\":\"%s\",\"trang_thai\":\"%s\"}",
+                id, hoKhauId,
+                escapeJson(hoTen),
+                ngaySinh != null ? "\"" + ngaySinh + "\"" : "null",
+                escapeJson(gioiTinh),
+                maskedCccd,
+                escapeJson(quanHeChuHo),
+                escapeJson(trangThai)
+        );
+    }
+
+
+
 }

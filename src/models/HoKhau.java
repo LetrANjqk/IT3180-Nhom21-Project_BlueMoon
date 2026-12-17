@@ -13,7 +13,14 @@ public class HoKhau {
     private LocalDate ngayLap;
     private String trangThai;
     private LocalDateTime updatedAt;
-
+    private int soNhanKhau;
+    private static String escapeJson(String s) {
+        if (s == null) return "";
+        return s.replace("\\", "\\\\")
+                .replace("\"", "\\\"")
+                .replace("\n", "\\n")
+                .replace("\r", "\\r");
+    }
     public HoKhau() {}
 
     public HoKhau(int id, String maCanHo, String tenChuHo, BigDecimal dienTich,
@@ -44,4 +51,24 @@ public class HoKhau {
     public void setTrangThai(String trangThai) { this.trangThai = trangThai; }
     public LocalDateTime getUpdatedAt() { return updatedAt; }
     public void setUpdatedAt(LocalDateTime updatedAt) { this.updatedAt = updatedAt; }
+    public int getSoNhanKhau() { return soNhanKhau; }
+    public void setSoNhanKhau(int soNhanKhau) { this.soNhanKhau = soNhanKhau; }
+
+    public boolean isDangO() {
+        return "DANG_O".equalsIgnoreCase(this.trangThai);
+    }
+
+    public String toAuditJson() {
+        return String.format(
+                "{\"id\":%d,\"ma_can_ho\":\"%s\",\"ten_chu_ho\":\"%s\",\"dien_tich\":%s,"
+                        + "\"so_dien_thoai\":%s,\"ngay_lap\":%s,\"trang_thai\":\"%s\"}",
+                id,
+                escapeJson(maCanHo),
+                escapeJson(tenChuHo),
+                dienTich != null ? dienTich.toPlainString() : "0",
+                soDienThoai != null ? "\"" + escapeJson(soDienThoai) + "\"" : "null",
+                ngayLap != null ? "\"" + ngayLap + "\"" : "null",
+                escapeJson(trangThai)
+        );
+    }
 }
