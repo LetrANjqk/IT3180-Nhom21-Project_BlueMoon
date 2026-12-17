@@ -105,7 +105,7 @@ public class Main extends Application {
     }
 
     private void showMainLayout(String loggedUsername) {
-        LoadedView shell = loadFxml("/views/auth/MainLayout.fxml");
+        LoadedView shell = loadFxml("/views/MainLayout.fxml");
         StackPane contentArea = shell.get("contentArea");
         Label lblPageTitle = shell.get("lblPageTitle");
         Label lblPageSubtitle = shell.get("lblPageSubtitle");
@@ -199,7 +199,7 @@ public class Main extends Application {
             setHeader(lblPageTitle, lblPageSubtitle,
                 "Trang chủ tổng quan — Chung cư BlueMoon",
                 "Tổng hợp tình hình dân cư, tiến độ thu phí Kỳ 11/2026 và các đầu việc cần xử lý");
-            LoadedView dashboardView = loadFxml("/views/auth/DashboardView.fxml");
+            LoadedView dashboardView = loadFxml("/views/thongke/DashboardView.fxml");
             wireDashboardView(dashboardView, btnNavThuPhi, btnNavAdmin, btnNavCongNo, btnNavTraCuu);
             if (contentArea != null) {
                 contentArea.getChildren().setAll(dashboardView.root);
