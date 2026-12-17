@@ -14,7 +14,13 @@ public class BienDongNhanKhau {
     private String lyDo;
     private int nguoiGhiNhanId;
     private LocalDateTime createdAt;
-
+    private static String escapeJson(String s) {
+        if (s == null) return "";
+        return s.replace("\\", "\\\\")
+                .replace("\"", "\\\"")
+                .replace("\n", "\\n")
+                .replace("\r", "\\r");
+    }
     public BienDongNhanKhau() {}
 
     public BienDongNhanKhau(int id, int nhanKhauId, int hoKhauId, String loaiBienDong,
@@ -52,4 +58,22 @@ public class BienDongNhanKhau {
     public void setNguoiGhiNhanId(int nguoiGhiNhanId) { this.nguoiGhiNhanId = nguoiGhiNhanId; }
     public LocalDateTime getCreatedAt() { return createdAt; }
     public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
+
+    public boolean isNgayHopLe() {
+        return tuNgay != null && (denNgay == null || !denNgay.isBefore(tuNgay));
+    }
+
+    public String toAuditJson() {
+        return String.format(
+                "{\"id\":%d,\"nhan_khau_id\":%d,\"ho_khau_id\":%d,\"loai_bien_dong\":\"%s\","
+                        + "\"tu_ngay\":%s,\"den_ngay\":%s,\"noi_den_di\":%s,\"ly_do\":%s,\"nguoi_ghi_nhan_id\":%d}",
+                id, nhanKhauId, hoKhauId,
+                escapeJson(loaiBienDong),
+                tuNgay != null ? "\"" + tuNgay + "\"" : "null",
+                denNgay != null ? "\"" + denNgay + "\"" : "null",
+                noiDenDi != null ? "\"" + escapeJson(noiDenDi) + "\"" : "null",
+                lyDo != null ? "\"" + escapeJson(lyDo) + "\"" : "null",
+                nguoiGhiNhanId
+        );
+    }
 }
