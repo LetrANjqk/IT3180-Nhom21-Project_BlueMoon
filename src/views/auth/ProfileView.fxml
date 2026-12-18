@@ -12,7 +12,8 @@
 <?import javafx.scene.layout.VBox?>
 
 <VBox spacing="18.0" styleClass="page-container" stylesheets="@../../application/application.css"
-      xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1">
+      xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="controllers.AuthController">
 
     <!-- Top Profile Identity Banner -->
     <HBox alignment="CENTER_LEFT" spacing="16.0" styleClass="card">

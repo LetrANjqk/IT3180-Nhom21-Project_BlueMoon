@@ -13,7 +13,8 @@
 <?import javafx.scene.layout.VBox?>
 
 <HBox prefHeight="645.0" prefWidth="1120.0" stylesheets="@../../application/application.css"
-      xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1">
+      xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="controllers.AuthController">
 
     <!-- Left Brand Hero Panel -->
     <VBox prefWidth="390.0" minWidth="370.0" spacing="18.0" styleClass="auth-hero">
