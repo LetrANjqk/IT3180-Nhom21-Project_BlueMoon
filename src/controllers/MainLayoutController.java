@@ -177,6 +177,12 @@ public class MainLayoutController {
         if (btnNavProfile != null) {
             btnNavProfile.setOnAction(e -> openProfile());
         }
+        if (btnNavHoKhau != null) {
+            btnNavHoKhau.setOnAction(e -> openHoKhau());
+        }
+        if (btnNavNhanKhau != null) {
+            btnNavNhanKhau.setOnAction(e -> openNhanKhau());
+        }
     }
 
     private void openDashboard() {
@@ -211,6 +217,35 @@ public class MainLayoutController {
             setContent(root);
         } catch (IOException e) {
             throw new RuntimeException("Lỗi nạp ProfileView.fxml: " + e.getMessage(), e);
+        }
+    }
+    private void openHoKhau() {
+        setActiveNav(btnNavHoKhau);
+        setHeader(
+                "Quản lý Hộ gia đình / Căn hộ",
+                "Danh mục căn hộ, diện tích tính phí và thông tin chủ hộ"
+        );
+        FXMLLoader loader = createLoader("/views/hokhau/HoKhauView.fxml");
+        try {
+            Parent root = loader.load();
+            setContent(root);
+        } catch (IOException e) {
+            throw new RuntimeException("Lỗi nạp HoKhauView.fxml: " + e.getMessage(), e);
+        }
+    }
+
+    private void openNhanKhau() {
+        setActiveNav(btnNavNhanKhau);
+        setHeader(
+                "Quản lý Nhân khẩu",
+                "Danh sách thành viên trong hộ gia đình và cập nhật chủ hộ"
+        );
+        FXMLLoader loader = createLoader("/views/nhankhau/NhanKhauView.fxml");
+        try {
+            Parent root = loader.load();
+            setContent(root);
+        } catch (IOException e) {
+            throw new RuntimeException("Lỗi nạp NhanKhauView.fxml: " + e.getMessage(), e);
         }
     }
 
