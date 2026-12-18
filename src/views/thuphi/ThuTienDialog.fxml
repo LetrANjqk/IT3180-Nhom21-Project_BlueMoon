@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.DatePicker?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<!--
+  SC10 / UC11 - Hộp thoại Ghi nhận thu tiền (dạng modal độc lập)
+-->
+<VBox maxWidth="540.0" minWidth="440.0" prefWidth="500.0" spacing="14.0"
+      styleClass="card" stylesheets="@../../application/application.css"
+      xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1">
+
+    <VBox spacing="3.0">
+        <Label fx:id="lblDialogTitle" styleClass="h2-dark" text="Ghi nhận khoản nộp phí"/>
+        <Label styleClass="caption" text="Hỗ trợ nộp đủ, nộp một phần (phí bắt buộc) và đóng góp tự nguyện (&gt; 0 VNĐ)."/>
+    </VBox>
+
+    <VBox spacing="5.0">
+        <Label styleClass="field-label" text="Hộ gia đình *"/>
+        <ComboBox fx:id="cbHoKhau" maxWidth="Infinity" styleClass="form-input"/>
+    </VBox>
+
+    <VBox spacing="5.0">
+        <Label styleClass="field-label" text="Khoản thu / Phiếu thu *"/>
+        <ComboBox fx:id="cbPhieuThuOrKhoanThu" maxWidth="Infinity" styleClass="form-input"/>
+    </VBox>
+
+    <HBox spacing="12.0">
+        <VBox spacing="5.0" HBox.hgrow="ALWAYS">
+            <Label styleClass="field-label" text="Số tiền nộp (VNĐ) *"/>
+            <TextField fx:id="txtSoTienNop" maxWidth="Infinity" promptText="Nhập số tiền &gt; 0" styleClass="form-input"/>
+        </VBox>
+        <VBox spacing="5.0" HBox.hgrow="ALWAYS">
+            <Label styleClass="field-label" text="Hình thức nộp *"/>
+            <ComboBox fx:id="cbHinhThucNop" maxWidth="Infinity" styleClass="form-input"/>
+        </VBox>
+    </HBox>
+
+    <HBox spacing="12.0">
+        <VBox spacing="5.0" HBox.hgrow="ALWAYS">
+            <Label styleClass="field-label" text="Ngày nộp *"/>
+            <DatePicker fx:id="dpNgayNop" maxWidth="Infinity" promptText="dd/MM/yyyy" styleClass="form-input"/>
+        </VBox>
+        <VBox spacing="5.0" HBox.hgrow="ALWAYS">
+            <Label styleClass="field-label" text="Tên người nộp *"/>
+            <TextField fx:id="txtNguoiNop" maxWidth="Infinity" promptText="Họ và tên người nộp" styleClass="form-input"/>
+        </VBox>
+    </HBox>
+
+    <Label fx:id="lblFormError" managed="false" maxWidth="Infinity" styleClass="alert-danger" visible="false" wrapText="true"/>
+
+    <HBox alignment="CENTER_RIGHT" spacing="10.0">
+        <Region HBox.hgrow="ALWAYS"/>
+        <Button fx:id="btnCancel" styleClass="btn-outline" text="Hủy bỏ"/>
+        <Button fx:id="btnGhiNhanNop" styleClass="btn-primary" text="Lưu khoản nộp &amp; In biên lai"/>
+    </HBox>
+</VBox>
