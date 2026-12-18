@@ -1,3 +1,4 @@
+<?xml version='1.0' encoding='utf-8'?>
 <mxfile host="app.diagrams.net" agent="opencode" pages="2">
   <diagram id="page1" name="sequence_UC08_UC09_khoan_thu">
     <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1420" pageHeight="878" math="0" shadow="0">
@@ -64,7 +65,7 @@
         <mxCell id="c16" value="alt" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#E8E8E8;strokeColor=#444444;fontSize=10;fontStyle=1;" vertex="1" parent="1">
           <mxGeometry x="35" y="332" width="40" height="16" as="geometry" />
         </mxCell>
-        <mxCell id="c17" value="[Tên khoản thu đã tồn tại hoặc dữ liệu không hợp lệ]" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;fontSize=12;fontFamily=Helvetica;fontColor=#10233A;fontSize=10;fontStyle=2;fontColor=#222222;" vertex="1" parent="1">
+        <mxCell id="c17" value="[Tên khoản thu đã tồn tại (ResultSet có bản ghi) hoặc dữ liệu không hợp lệ]" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;fontSize=12;fontFamily=Helvetica;fontColor=#10233A;fontSize=10;fontStyle=2;fontColor=#222222;" vertex="1" parent="1">
           <mxGeometry x="82" y="330" width="500" height="20" as="geometry" />
         </mxCell>
         <mxCell id="c18" value="" style="endArrow=none;dashed=1;dashPattern=8 4;html=1;strokeColor=#444444;strokeWidth=1;" edge="1" parent="1">
@@ -73,7 +74,7 @@
             <mxPoint x="1372" y="423" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="c19" value="[Hợp lệ: chèn bản ghi và ghi Audit Log]" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;fontSize=12;fontFamily=Helvetica;fontColor=#10233A;fontSize=10;fontStyle=2;fontColor=#222222;" vertex="1" parent="1">
+        <mxCell id="c19" value="[Hợp lệ (ResultSet rỗng – chưa trùng): chèn bản ghi và ghi Audit Log]" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;fontSize=12;fontFamily=Helvetica;fontColor=#10233A;fontSize=10;fontStyle=2;fontColor=#222222;" vertex="1" parent="1">
           <mxGeometry x="43" y="425" width="600" height="20" as="geometry" />
         </mxCell>
         <mxCell id="c20" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#444444;strokeWidth=1;" vertex="1" parent="1">
@@ -149,8 +150,8 @@
             <mxPoint x="595" y="317" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="c36" value="ResultSet (rỗng)" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=bottom;fontSize=12;fontFamily=Helvetica;fontColor=#10233A;" vertex="1" parent="1">
-          <mxGeometry x="768" y="291" width="144" height="21" as="geometry" />
+        <mxCell id="c36" value="ResultSet (rỗng = chưa trùng; có bản ghi = trùng)" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=bottom;fontSize=12;fontFamily=Helvetica;fontColor=#10233A;" vertex="1" parent="1">
+          <mxGeometry x="600" y="291" width="480" height="21" as="geometry" />
         </mxCell>
         <mxCell id="c37" value="" style="endArrow=open;endSize=8;dashed=1;dashPattern=6 4;html=1;strokeWidth=1.1;strokeColor=#4A4A4A;" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry">

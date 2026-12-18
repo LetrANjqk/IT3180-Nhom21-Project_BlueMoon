@@ -1,3 +1,4 @@
+<?xml version='1.0' encoding='utf-8'?>
 <mxfile host="app.diagrams.net" agent="opencode" pages="4">
   <diagram id="page1" name="sequence_UC10_lap_ky_thu">
     <mxGraphModel dx="1567" dy="1220" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1540" pageHeight="1142" math="0" shadow="0">
@@ -194,7 +195,7 @@
             <mxPoint x="965" y="453" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="c47" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=bottom;fontSize=12;fontFamily=Helvetica;fontColor=#10233A;" value="5: SELECT id, ma_can_ho, dien_tich FROM ho_khau WHERE trang_thai = &#39;DANG_O&#39;" vertex="1">
+        <mxCell id="c47" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=bottom;fontSize=12;fontFamily=Helvetica;fontColor=#10233A;" value="5: SELECT id, ma_can_ho, dien_tich FROM ho_khau WHERE trang_thai = 'DANG_O'" vertex="1">
           <mxGeometry height="21" width="603" x="453" y="427" as="geometry" />
         </mxCell>
         <mxCell id="c48" edge="1" parent="1" style="endArrow=open;endSize=8;dashed=1;dashPattern=6 4;html=1;strokeWidth=1.1;strokeColor=#4A4A4A;" value="">
@@ -243,7 +244,7 @@
             <mxPoint x="965" y="650" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="c57" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=bottom;fontSize=12;fontFamily=Helvetica;fontColor=#10233A;" value="8: INSERT INTO phieu_thu (ky_thu_id, ho_khau_id, khoan_thu_id,&lt;br&gt; don_gia_ap_dung, dien_tich_ap_dung, so_tien_phai_nop, trang_thai = &#39;CHUA_NOP&#39;)" vertex="1">
+        <mxCell id="c57" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=bottom;fontSize=12;fontFamily=Helvetica;fontColor=#10233A;" value="8: INSERT INTO phieu_thu (ky_thu_id, ho_khau_id, khoan_thu_id,&lt;br&gt; don_gia_ap_dung, dien_tich_ap_dung, so_tien_phai_nop, trang_thai = 'CHUA_NOP')" vertex="1">
           <mxGeometry height="38" width="634" x="438" y="607" as="geometry" />
         </mxCell>
         <mxCell id="c58" edge="1" parent="1" style="endArrow=block;endFill=1;html=1;strokeWidth=1.2;strokeColor=#17324D;" value="">
@@ -315,8 +316,8 @@
             <mxPoint x="1405" y="946" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="c73" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=bottom;fontSize=12;fontFamily=Helvetica;fontColor=#10233A;" value="13: exportTable(title, headers, rows, outputFile)" vertex="1">
-          <mxGeometry height="21" width="401" x="774" y="920" as="geometry" />
+        <mxCell id="c73" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=bottom;fontSize=12;fontFamily=Helvetica;fontColor=#10233A;" value="13: ExcelExporter.exportTable(title, headers, rows, outputFile)" vertex="1">
+          <mxGeometry height="21" width="520" x="714" y="920" as="geometry" />
         </mxCell>
         <mxCell id="c74" edge="1" parent="1" style="endArrow=open;endSize=8;dashed=1;dashPattern=6 4;html=1;strokeWidth=1.1;strokeColor=#4A4A4A;" value="">
           <mxGeometry relative="1" as="geometry">
