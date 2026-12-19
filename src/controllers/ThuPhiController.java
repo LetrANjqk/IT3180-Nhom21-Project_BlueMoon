@@ -29,6 +29,7 @@ import javafx.stage.Stage;
 import javafx.stage.Window;
 import javafx.util.StringConverter;
 import javafx.util.converter.LocalDateStringConverter;
+import models.CongNoItem;
 import models.HoKhau;
 import models.KhoanThu;
 import models.KyThu;
@@ -52,11 +53,15 @@ import java.time.format.ResolverStyle;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Function;
+import java.util.stream.Collectors;
 
 public class ThuPhiController {
     private static final String TIEN_MAT = "Tiền mặt";
     private static final String CHUYEN_KHOAN = "Chuyển khoản";
+    private static final String CHUA_NOP = "Chưa nộp";
+    private static final String NOP_MOT_PHAN = "Nộp một phần";
     private static final DateTimeFormatter NGAY = DateTimeFormatter.ofPattern("dd/MM/uuuu")
             .withResolverStyle(ResolverStyle.STRICT);
     private static final DateTimeFormatter THANG_NAM = DateTimeFormatter.ofPattern("MM/uuuu");
@@ -81,9 +86,26 @@ public class ThuPhiController {
     @FXML private TableColumn<NopTien, LocalDate> colNgayNop;
     @FXML private TableColumn<NopTien, BigDecimal> colSoTien;
 
+    @FXML private ComboBox<KyThu> cbKyCongNo;
+    @FXML private ComboBox<KhoanThu> cbKhoanThuCongNo;
+    @FXML private ComboBox<String> cbTrangThaiCongNo;
+    @FXML private TextField txtMaCanHoCongNo;
+    @FXML private Button btnLamMoiCongNo, btnXuatCongNo;
+    @FXML private Label lblSoHoNo, lblTongTienNo, lblHoNopMotPhan, lblHoChuaNop,
+            lblTieuDeCongNo, lblHanCongNo, lblFooterCongNo;
+    @FXML private TableView<CongNoItem> tblCongNo;
+    @FXML private TableColumn<CongNoItem, String> colMaCanHoNo, colChuHoNo, colSoDienThoaiNo,
+            colKhoanThuNo, colTrangThaiNo;
+    @FXML private TableColumn<CongNoItem, BigDecimal> colPhaiNopNo, colDaNopNo, colConThieuNo;
+    @FXML private TableColumn<CongNoItem, Long> colQuaHanNo;
+
     @FXML
     private void initialize() {
         dinhDangTien.setMaximumFractionDigits(2);
+        if (tblCongNo != null) {
+            khoiTaoCongNo();
+            return;
+        }
         dpNgayNop.setConverter(new LocalDateStringConverter(NGAY, NGAY));
         LocalDate homNay = LocalDate.now(ZoneId.of("Asia/Ho_Chi_Minh"));
         dpNgayNop.setValue(homNay);
@@ -364,6 +386,108 @@ public class ThuPhiController {
         }
     }
 
+    private void khoiTaoCongNo() {
+        ganCot(colMaCanHoNo, CongNoItem::getMaCanHo);
+        ganCot(colChuHoNo, CongNoItem::getTenChuHo);
+        ganCot(colSoDienThoaiNo, CongNoItem::getSoDienThoai);
+        ganCot(colKhoanThuNo, CongNoItem::getTenKhoanThu);
+        ganCotDinhDang(colPhaiNopNo, CongNoItem::getSoTienPhaiNop, dinhDangTien::format);
+        ganCotDinhDang(colDaNopNo, CongNoItem::getSoTienDaNop, dinhDangTien::format);
+        ganCotDinhDang(colConThieuNo, CongNoItem::getSoTienConThieu, dinhDangTien::format);
+        ganCot(colTrangThaiNo, item -> item.getSoTienDaNop().signum() == 0 ? CHUA_NOP : NOP_MOT_PHAN);
+        ganCotDinhDang(colQuaHanNo, CongNoItem::getSoNgayQuaHan, ngay -> ngay == 0 ? "—" : ngay + " ngày");
+
+        cbKyCongNo.setConverter(converter(this::thangNam));
+        cbKhoanThuCongNo.setConverter(converter(KhoanThu::getTenKhoanThu));
+        cbTrangThaiCongNo.getItems().setAll("Tất cả trạng thái", CHUA_NOP, NOP_MOT_PHAN);
+        cbTrangThaiCongNo.getSelectionModel().selectFirst();
+        btnXuatCongNo.setDisable(true);
+        try {
+            cbKyCongNo.getItems().setAll(service.getDanhSachKyThu().values());
+            cbKyCongNo.getSelectionModel().selectFirst();
+            KhoanThu tatCa = new KhoanThu();
+            tatCa.setTenKhoanThu("Tất cả khoản bắt buộc");
+            cbKhoanThuCongNo.getItems().add(tatCa);
+            service.getDanhMucKhoanThu().values().stream().filter(kt -> "BAT_BUOC".equals(kt.getLoaiKhoanThu()))
+                    .forEach(kt -> cbKhoanThuCongNo.getItems().add(kt));
+            cbKhoanThuCongNo.getSelectionModel().selectFirst();
+            cbKyCongNo.valueProperty().addListener((p, cu, moi) -> onLamMoiCongNo());
+            cbKhoanThuCongNo.valueProperty().addListener((p, cu, moi) -> onLamMoiCongNo());
+            cbTrangThaiCongNo.valueProperty().addListener((p, cu, moi) -> onLamMoiCongNo());
+            hienThiCongNo();
+        } catch (SQLException | RuntimeException e) {
+            hienThiKetQuaCongNo(null, List.of());
+            baoLoi("Không tải được công nợ", e);
+        }
+    }
+
+    @FXML
+    private void onLamMoiCongNo() {
+        try {
+            hienThiCongNo();
+        } catch (SQLException | RuntimeException e) {
+            hienThiKetQuaCongNo(null, List.of());
+            baoLoi("Không tải được công nợ", e);
+        }
+    }
+
+    private void hienThiCongNo() throws SQLException {
+        KyThu ky = cbKyCongNo.getValue();
+        if (ky == null) {
+            hienThiKetQuaCongNo(null, List.of());
+            return;
+        }
+        KhoanThu khoanThu = cbKhoanThuCongNo.getValue();
+        Integer khoanThuId = khoanThu == null || khoanThu.getId() == 0 ? null : khoanThu.getId();
+        String luaChon = cbTrangThaiCongNo.getValue();
+        String trangThai = CHUA_NOP.equals(luaChon) ? "CHUA_NOP"
+                : NOP_MOT_PHAN.equals(luaChon) ? "NOP_MOT_PHAN" : null;
+        hienThiKetQuaCongNo(ky, service.getCongNo(ky.getId(), khoanThuId, txtMaCanHoCongNo.getText(), trangThai));
+    }
+
+    private void hienThiKetQuaCongNo(KyThu ky, List<CongNoItem> rows) {
+        tblCongNo.getItems().setAll(rows);
+        Set<String> soHoNo = rows.stream().map(CongNoItem::getMaCanHo).collect(Collectors.toSet());
+        long soHoNopMotPhan = rows.stream().filter(item -> item.getSoTienDaNop().signum() > 0)
+                .map(CongNoItem::getMaCanHo).distinct().count();
+        BigDecimal tong = rows.stream().map(CongNoItem::getSoTienConThieu)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        lblSoHoNo.setText(soHoNo.size() + " hộ");
+        lblTongTienNo.setText(dinhDangTien.format(tong) + " VNĐ");
+        lblHoNopMotPhan.setText(soHoNopMotPhan + " hộ");
+        lblHoChuaNop.setText((soHoNo.size() - soHoNopMotPhan) + " hộ");
+        lblTieuDeCongNo.setText(ky == null ? "Danh sách công nợ bắt buộc" : "Công nợ kỳ " + thangNam(ky));
+        lblHanCongNo.setText(ky == null ? "" : "Hạn nộp: " + NGAY.format(ky.getHanNop()));
+        lblFooterCongNo.setText(rows.size() + " phiếu thu còn thiếu của " + soHoNo.size() + " căn hộ");
+        tblCongNo.setPlaceholder(new Label(ky == null ? "Chưa có kỳ thu để xem công nợ."
+                : "Không có công nợ khớp kỳ thu và bộ lọc đã chọn."));
+        btnLamMoiCongNo.setDisable(ky == null);
+        btnXuatCongNo.setDisable(rows.isEmpty());
+    }
+
+    @FXML
+    private void onXuatCongNo() {
+        KyThu ky = cbKyCongNo.getValue();
+        if (ky == null) return;
+        FileChooser chooser = new FileChooser();
+        chooser.setTitle("Xuất danh sách công nợ");
+        chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("Excel (.xlsx)", "*.xlsx"));
+        chooser.setInitialFileName("Cong-no-%04d-%02d.xlsx".formatted(ky.getNam(), ky.getThang()));
+        File file = chooser.showSaveDialog(owner());
+        if (file == null) return;
+        try {
+            hienThiCongNo();
+            List<CongNoItem> rows = List.copyOf(tblCongNo.getItems());
+            if (rows.isEmpty()) return;
+            if (!service.xuatExcelCongNo(ky, rows, file)) {
+                throw new IllegalStateException("Kiểm tra thư mục đích và quyền ghi tệp.");
+            }
+            lblFooterCongNo.setText("Đã xuất " + rows.size() + " phiếu thu vào " + file.getName());
+        } catch (SQLException | RuntimeException e) {
+            baoLoi("Không thể xuất công nợ", e);
+        }
+    }
+
     private String tenLuaChon(Object item) {
         if (item instanceof PhieuThu phieu) {
             KyThu ky = danhSachKy.get(phieu.getKyThuId());
@@ -420,12 +544,11 @@ public class ThuPhiController {
         };
     }
 
-    private <T> void ganCot(TableColumn<NopTien, T> cot, Function<NopTien, T> giaTri) {
+    private <S, T> void ganCot(TableColumn<S, T> cot, Function<S, T> giaTri) {
         cot.setCellValueFactory(row -> new ReadOnlyObjectWrapper<>(giaTri.apply(row.getValue())));
     }
 
-    private <T> void ganCotDinhDang(TableColumn<NopTien, T> cot, Function<NopTien, T> giaTri,
-                                   Function<T, String> dinhDang) {
+    private <S, T> void ganCotDinhDang(TableColumn<S, T> cot, Function<S, T> giaTri, Function<T, String> dinhDang) {
         ganCot(cot, giaTri);
         cot.setCellFactory(column -> new TableCell<>() {
             @Override protected void updateItem(T item, boolean empty) {
@@ -436,7 +559,7 @@ public class ThuPhiController {
     }
 
     private Window owner() {
-        Node control = tblLichSuNopTien;
+        Node control = tblCongNo == null ? tblLichSuNopTien : tblCongNo;
         return control.getScene() == null ? null : control.getScene().getWindow();
     }
 

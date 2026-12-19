@@ -175,6 +175,10 @@ public class MainLayoutController {
                         openThuPhi(meta[0], meta[1]);
                         return;
                     }
+                    if (btn == btnNavCongNo) {
+                        openCongNo(meta[0], meta[1]);
+                        return;
+                    }
                     setActiveNav(btn);
                     setHeader(meta[0], meta[1]);
                     setContent(createModulePlaceholder(meta[0], meta[1]));
@@ -237,6 +241,22 @@ public class MainLayoutController {
             setContent(root);
         } catch (IOException e) {
             throw new RuntimeException("Lỗi nạp ProfileView.fxml: " + e.getMessage(), e);
+        }
+    }
+
+    private void openCongNo(String title, String subtitle) {
+        if (!SessionManager.hasRole(AuthService.ROLE_THANH_VIEN_BQT)
+                && !SessionManager.hasRole(AuthService.ROLE_THU_QUY)
+                && !SessionManager.hasRole(AuthService.ROLE_TRUONG_BQT)) {
+            return;
+        }
+        try {
+            Parent root = createLoader("/views/thuphi/CongNoView.fxml").load();
+            setActiveNav(btnNavCongNo);
+            setHeader(title, subtitle);
+            setContent(root);
+        } catch (IOException e) {
+            throw new IllegalStateException("Lỗi nạp CongNoView.fxml", e);
         }
     }
 

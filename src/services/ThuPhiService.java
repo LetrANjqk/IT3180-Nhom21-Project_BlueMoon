@@ -1,5 +1,6 @@
 package services;
 
+import models.CongNoItem;
 import models.HoKhau;
 import models.KhoanThu;
 import models.KyThu;
@@ -29,6 +30,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -44,6 +46,8 @@ public class ThuPhiService {
     private static final ZoneId MUI_GIO = ZoneId.of("Asia/Ho_Chi_Minh");
     private static final DateTimeFormatter NGAY = DateTimeFormatter.ofPattern("dd/MM/uuuu");
     private static final DateTimeFormatter THANG_BIEN_LAI = DateTimeFormatter.ofPattern("uuuuMM");
+    private static final List<String> COT_CONG_NO = List.of("Mã căn hộ", "Chủ hộ", "SĐT liên hệ",
+            "Khoản thu", "Phải nộp (VNĐ)", "Đã nộp (VNĐ)", "Còn thiếu (VNĐ)", "Trạng thái", "Số ngày quá hạn");
     private static final String COT_PHIEU = "p.id, p.ky_thu_id, p.ho_khau_id, p.khoan_thu_id, "
             + "p.don_gia_ap_dung, p.dien_tich_ap_dung, p.so_tien_phai_nop, p.so_tien_da_nop, p.trang_thai";
 
@@ -74,7 +78,7 @@ public class ThuPhiService {
     }
 
     public Map<Integer, KhoanThu> getDanhMucKhoanThu() throws SQLException {
-        requireThuPhiUser();
+        requireCongNoUser();
         String sql = """
                 SELECT id, ma_khoan_thu, ten_khoan_thu, loai_khoan_thu, don_gia, ngay_hieu_luc,
                        ngay_ket_thuc, trang_thai, mo_ta, created_at
@@ -96,7 +100,7 @@ public class ThuPhiService {
     }
 
     public Map<Integer, KyThu> getDanhSachKyThu() throws SQLException {
-        requireThuPhiUser();
+        requireCongNoUser();
         String sql = """
                 SELECT id, thang, nam, han_nop, ngay_lap, nguoi_lap_id, ghi_chu
                 FROM ky_thu ORDER BY nam DESC, thang DESC
@@ -146,6 +150,69 @@ public class ThuPhiService {
             ps.setInt(1, hoKhauId);
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) danhSach.add(mapNopTien(rs));
+            }
+        }
+        return danhSach;
+    }
+
+    public List<CongNoItem> getCongNo(int kyThuId, Integer khoanThuId, String maCanHo, String trangThai)
+            throws SQLException {
+        requireCongNoUser();
+        if (kyThuId <= 0 || khoanThuId != null && khoanThuId <= 0) {
+            throw new IllegalArgumentException("Kỳ thu hoặc khoản thu không hợp lệ.");
+        }
+        if (trangThai != null && !"CHUA_NOP".equals(trangThai) && !"NOP_MOT_PHAN".equals(trangThai)) {
+            throw new IllegalArgumentException("Trạng thái công nợ không hợp lệ.");
+        }
+        String ma = maCanHo == null ? "" : maCanHo.strip();
+        List<Object> params = new ArrayList<>(List.of(kyThuId, kyThuId));
+        // Tổng đã nộp lấy từ sổ giao dịch, kể cả khi số tổng lưu trên phiếu chưa được đồng bộ.
+        StringBuilder sql = new StringBuilder("""
+                SELECT h.ma_can_ho, h.ten_chu_ho, h.so_dien_thoai, k.ten_khoan_thu, ky.han_nop,
+                       p.so_tien_phai_nop, COALESCE(da_thu.so_tien, 0) AS da_nop
+                FROM phieu_thu p
+                JOIN ky_thu ky ON ky.id = p.ky_thu_id
+                JOIN ho_khau h ON h.id = p.ho_khau_id
+                JOIN khoan_thu k ON k.id = p.khoan_thu_id
+                LEFT JOIN (
+                    SELECT n.phieu_thu_id, SUM(n.so_tien_nop) AS so_tien
+                    FROM nop_tien n JOIN phieu_thu ph ON ph.id = n.phieu_thu_id
+                    WHERE ph.ky_thu_id = ? AND n.trang_thai = 'HOP_LE'
+                    GROUP BY n.phieu_thu_id
+                ) da_thu ON da_thu.phieu_thu_id = p.id
+                WHERE p.ky_thu_id = ? AND k.loai_khoan_thu = 'BAT_BUOC'
+                  AND COALESCE(da_thu.so_tien, 0) < p.so_tien_phai_nop
+                """);
+        if (khoanThuId != null) {
+            sql.append(" AND p.khoan_thu_id = ?");
+            params.add(khoanThuId);
+        }
+        if (!ma.isEmpty()) {
+            sql.append(" AND LOCATE(?, h.ma_can_ho) > 0");
+            params.add(ma);
+        }
+        if ("CHUA_NOP".equals(trangThai)) {
+            sql.append(" AND COALESCE(da_thu.so_tien, 0) = 0");
+        } else if ("NOP_MOT_PHAN".equals(trangThai)) {
+            sql.append(" AND COALESCE(da_thu.so_tien, 0) > 0");
+        }
+        sql.append(" ORDER BY h.ma_can_ho, h.id, k.ten_khoan_thu, p.id");
+
+        LocalDate homNay = LocalDate.now(MUI_GIO);
+        List<CongNoItem> danhSach = new ArrayList<>();
+        try (Connection conn = MysqlConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql.toString())) {
+            for (int i = 0; i < params.size(); i++) ps.setObject(i + 1, params.get(i));
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    PhieuThu phieu = new PhieuThu();
+                    phieu.setSoTienPhaiNop(rs.getBigDecimal("so_tien_phai_nop"));
+                    phieu.setSoTienDaNop(rs.getBigDecimal("da_nop"));
+                    long quaHan = Math.max(0, ChronoUnit.DAYS.between(rs.getObject("han_nop", LocalDate.class), homNay));
+                    danhSach.add(new CongNoItem(rs.getString("ma_can_ho"), rs.getString("ten_chu_ho"),
+                            rs.getString("so_dien_thoai"), rs.getString("ten_khoan_thu"),
+                            phieu.getSoTienPhaiNop(), phieu.getSoTienDaNop(), phieu.getSoTienConThieu(), quaHan));
+                }
             }
         }
         return danhSach;
@@ -273,45 +340,73 @@ public class ThuPhiService {
 
     public boolean xuatBienLai(int nopTienId, File file) throws SQLException {
         int userId = requireThuPhiUser();
-        if (file == null) throw new IllegalArgumentException("Chọn tệp xuất biên lai.");
-        Path dich = file.toPath().toAbsolutePath().normalize();
-        if (dich.getParent() == null) throw new IllegalArgumentException("Đường dẫn xuất không hợp lệ.");
-        Path tam;
-        try {
-            tam = Files.createTempFile(dich.getParent(), ".bluemoon-bien-lai-", ".xlsx");
-        } catch (IOException e) {
-            return false;
-        }
         try (Connection conn = MysqlConnection.getConnection()) {
             conn.setAutoCommit(false);
             try {
                 List<List<String>> noiDung = docNoiDungBienLai(conn, nopTienId, true);
-                if (!ExcelExporter.exportTable("BIÊN LAI THU TIỀN", List.of("Nội dung", "Thông tin"),
-                        noiDung, tam.toFile())) {
-                    conn.rollback();
-                    return false;
-                }
-                auditLogService.log(conn, userId, AuditLogService.ACTION_EXPORT, "nop_tien", nopTienId,
-                        null, null, "Xuất biên lai");
-                try {
-                    Files.move(tam, dich, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
-                } catch (AtomicMoveNotSupportedException e) {
-                    Files.move(tam, dich, StandardCopyOption.REPLACE_EXISTING);
-                }
-                conn.commit();
-                return true;
-            } catch (IOException e) {
-                conn.rollback();
-                return false;
+                return xuatBangExcel(conn, file, "BIÊN LAI THU TIỀN", List.of("Nội dung", "Thông tin"),
+                        noiDung, userId, "nop_tien", nopTienId, "Xuất biên lai");
             } catch (SQLException | RuntimeException e) {
                 rollback(conn, e);
                 throw e;
             }
-        } finally {
+        }
+    }
+
+    public boolean xuatExcelCongNo(KyThu kyThu, List<CongNoItem> danhSach, File file) throws SQLException {
+        int userId = requireCongNoUser();
+        if (kyThu == null || kyThu.getId() <= 0 || danhSach == null || danhSach.isEmpty()) {
+            throw new IllegalArgumentException("Chọn kỳ thu có công nợ để xuất.");
+        }
+        String tieuDe = "DANH SÁCH CÔNG NỢ KỲ %02d/%d".formatted(kyThu.getThang(), kyThu.getNam());
+        List<List<String>> rows = danhSach.stream().map(item -> List.of(
+                item.getMaCanHo(), item.getTenChuHo(), item.getSoDienThoai() == null ? "" : item.getSoDienThoai(),
+                item.getTenKhoanThu(), dinhDangTien(item.getSoTienPhaiNop()), dinhDangTien(item.getSoTienDaNop()),
+                dinhDangTien(item.getSoTienConThieu()), item.getSoTienDaNop().signum() == 0 ? "Chưa nộp" : "Nộp một phần",
+                Long.toString(item.getSoNgayQuaHan()))).toList();
+        try (Connection conn = MysqlConnection.getConnection()) {
+            conn.setAutoCommit(false);
             try {
-                Files.deleteIfExists(tam);
-            } catch (IOException e) {
-                tam.toFile().deleteOnExit();
+                return xuatBangExcel(conn, file, tieuDe, COT_CONG_NO, rows, userId, "ky_thu", kyThu.getId(),
+                        "Xuất danh sách công nợ");
+            } catch (SQLException | RuntimeException e) {
+                rollback(conn, e);
+                throw e;
+            }
+        }
+    }
+
+    private boolean xuatBangExcel(Connection conn, File file, String tieuDe, List<String> cot,
+                                  List<List<String>> rows, int userId, String doiTuong, int id, String lyDo)
+            throws SQLException {
+        if (file == null) throw new IllegalArgumentException("Chọn tệp Excel.");
+        Path dich = file.toPath().toAbsolutePath().normalize();
+        if (dich.getParent() == null) throw new IllegalArgumentException("Đường dẫn xuất không hợp lệ.");
+        Path tam = null;
+        try {
+            tam = Files.createTempFile(dich.getParent(), ".bluemoon-", ".xlsx");
+            if (!ExcelExporter.exportTable(tieuDe, cot, rows, tam.toFile())) {
+                conn.rollback();
+                return false;
+            }
+            auditLogService.log(conn, userId, AuditLogService.ACTION_EXPORT, doiTuong, id, null, null, lyDo);
+            try {
+                Files.move(tam, dich, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+            } catch (AtomicMoveNotSupportedException e) {
+                Files.move(tam, dich, StandardCopyOption.REPLACE_EXISTING);
+            }
+            conn.commit();
+            return true;
+        } catch (IOException e) {
+            conn.rollback();
+            return false;
+        } finally {
+            if (tam != null) {
+                try {
+                    Files.deleteIfExists(tam);
+                } catch (IOException e) {
+                    tam.toFile().deleteOnExit();
+                }
             }
         }
     }
@@ -344,6 +439,17 @@ public class ThuPhiService {
                         List.of("Người ghi nhận", rs.getString("ho_ten")));
             }
         }
+    }
+
+    private int requireCongNoUser() {
+        User user = SessionManager.getCurrentUser();
+        if (user == null || user.getId() <= 0 || !"HOAT_DONG".equals(user.getTrangThai())
+                || !(AuthService.ROLE_THANH_VIEN_BQT.equalsIgnoreCase(user.getRole())
+                || AuthService.ROLE_THU_QUY.equalsIgnoreCase(user.getRole())
+                || AuthService.ROLE_TRUONG_BQT.equalsIgnoreCase(user.getRole()))) {
+            throw new SecurityException("Bạn không có quyền xem hoặc xuất công nợ.");
+        }
+        return user.getId();
     }
 
     private int requireThuPhiUser() {
