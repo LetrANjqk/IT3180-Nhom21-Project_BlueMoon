@@ -171,6 +171,10 @@ public class MainLayoutController {
             String[] meta = entry.getValue();
             if (btn != null) {
                 btn.setOnAction(e -> {
+                    if (btn == btnNavThuPhi) {
+                        openThuPhi(meta[0], meta[1]);
+                        return;
+                    }
                     setActiveNav(btn);
                     setHeader(meta[0], meta[1]);
                     setContent(createModulePlaceholder(meta[0], meta[1]));
@@ -199,6 +203,21 @@ public class MainLayoutController {
             setContent(root);
         } catch (IOException e) {
             throw new RuntimeException("Lỗi nạp DashboardView.fxml: " + e.getMessage(), e);
+        }
+    }
+
+    private void openThuPhi(String title, String subtitle) {
+        if (!SessionManager.hasRole(AuthService.ROLE_THU_QUY)
+                && !SessionManager.hasRole(AuthService.ROLE_TRUONG_BQT)) {
+            return;
+        }
+        try {
+            Parent root = createLoader("/views/thuphi/ThuPhiView.fxml").load();
+            setActiveNav(btnNavThuPhi);
+            setHeader(title, subtitle);
+            setContent(root);
+        } catch (IOException e) {
+            throw new IllegalStateException("Lỗi nạp ThuPhiView.fxml", e);
         }
     }
 
