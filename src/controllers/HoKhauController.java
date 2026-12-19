@@ -31,6 +31,7 @@ public class HoKhauController {
 
     @FXML private TextField txtKeyword;
     @FXML private ComboBox<String> cbTrangThaiFilter;
+    @FXML private Label lblTongSoHo;
     @FXML private TableView<HoKhau> tblHoKhau;
     @FXML private TableColumn<HoKhau, String> colMaCanHo;
     @FXML private TableColumn<HoKhau, String> colTenChuHo;
@@ -140,12 +141,16 @@ public class HoKhauController {
                 hoKhauService.createHoKhau(hk);
                 showAlert(Alert.AlertType.INFORMATION, "Thành công", "Đã thêm hộ gia đình căn hộ " + maCanHo + ".");
             } else {
-                selectedHoKhau.setMaCanHo(maCanHo);
-                selectedHoKhau.setTenChuHo(tenChuHo);
-                selectedHoKhau.setDienTich(dienTich);
-                selectedHoKhau.setSoDienThoai(sdt.isEmpty() ? null : sdt);
-                selectedHoKhau.setNgayLap(ngayLap);
-                hoKhauService.updateHoKhau(selectedHoKhau);
+                // Tạo object mới thay vì sửa trực tiếp item đang hiển thị trên TableView
+                HoKhau updated = new HoKhau();
+                updated.setId(selectedHoKhau.getId());
+                updated.setTrangThai(selectedHoKhau.getTrangThai());
+                updated.setMaCanHo(maCanHo);
+                updated.setTenChuHo(tenChuHo);
+                updated.setDienTich(dienTich);
+                updated.setSoDienThoai(sdt.isEmpty() ? null : sdt);
+                updated.setNgayLap(ngayLap);
+                hoKhauService.updateHoKhau(updated);
                 showAlert(Alert.AlertType.INFORMATION, "Thành công", "Đã cập nhật hộ gia đình căn hộ " + maCanHo + ".");
             }
             loadData();
@@ -215,6 +220,9 @@ public class HoKhauController {
             String statusParam = ("DANG_O".equals(filter) || "NGUNG_SU_DUNG".equals(filter)) ? filter : "ALL";
             List<HoKhau> data = hoKhauService.getAllHoKhau(keyword, statusParam);
             hoKhauList.setAll(data);
+            if (lblTongSoHo != null) {
+                lblTongSoHo.setText("Tổng: " + data.size() + " hộ");
+            }
         } catch (Exception e) {
             showAlert(Alert.AlertType.ERROR, "Lỗi tải dữ liệu", e.getMessage());
         }

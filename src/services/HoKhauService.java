@@ -346,11 +346,21 @@ public class HoKhauService {
         if (hk.getMaCanHo() == null || hk.getMaCanHo().isBlank()) {
             throw new IllegalArgumentException("Mã căn hộ không được để trống.");
         }
+        if (hk.getMaCanHo().trim().length() > 20) {
+            throw new IllegalArgumentException("Mã căn hộ không được vượt quá 20 ký tự.");
+        }
         if (hk.getTenChuHo() == null || hk.getTenChuHo().isBlank()) {
             throw new IllegalArgumentException("Tên chủ hộ không được để trống.");
         }
+        if (hk.getTenChuHo().trim().length() > 100) {
+            throw new IllegalArgumentException("Tên chủ hộ không được vượt quá 100 ký tự.");
+        }
         if (hk.getDienTich() == null || hk.getDienTich().compareTo(BigDecimal.ZERO) <= 0) {
             throw new IllegalArgumentException("Diện tích căn hộ phải lớn hơn 0.");
+        }
+        BigDecimal normalizedArea = hk.getDienTich().stripTrailingZeros();
+        if (normalizedArea.scale() > 2 || normalizedArea.compareTo(new BigDecimal("100000000")) >= 0) {
+            throw new IllegalArgumentException("Diện tích căn hộ tối đa 2 chữ số thập phân và nhỏ hơn 100.000.000 m² (DECIMAL(10,2)).");
         }
         String sdt = normalizePhone(hk.getSoDienThoai());
         if (sdt != null && !sdt.matches("\\d{10}")) {

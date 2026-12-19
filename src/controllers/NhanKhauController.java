@@ -223,14 +223,18 @@ public class NhanKhauController {
                 nhanKhauService.createNhanKhau(nk);
                 showAlert(Alert.AlertType.INFORMATION, "Thành công", "Đã thêm nhân khẩu " + hoTen + ".");
             } else {
-                selectedNhanKhau.setHoTen(hoTen);
-                selectedNhanKhau.setNgaySinh(ngaySinh);
-                selectedNhanKhau.setGioiTinh(gioiTinh);
-                selectedNhanKhau.setCccd(cccd.isEmpty() ? null : cccd);
-                selectedNhanKhau.setQuanHeChuHo(quanHe);
-                selectedNhanKhau.setNgheNghiep(ngheNghiep.isEmpty() ? null : ngheNghiep);
-                selectedNhanKhau.setTrangThai(trangThai);
-                nhanKhauService.updateNhanKhau(selectedNhanKhau);
+                // Tạo object mới thay vì sửa trực tiếp item đang hiển thị trên TableView
+                NhanKhau updated = new NhanKhau();
+                updated.setId(selectedNhanKhau.getId());
+                updated.setHoKhauId(selectedNhanKhau.getHoKhauId());
+                updated.setHoTen(hoTen);
+                updated.setNgaySinh(ngaySinh);
+                updated.setGioiTinh(gioiTinh);
+                updated.setCccd(cccd.isEmpty() ? null : cccd);
+                updated.setQuanHeChuHo(quanHe);
+                updated.setNgheNghiep(ngheNghiep.isEmpty() ? null : ngheNghiep);
+                updated.setTrangThai(trangThai);
+                nhanKhauService.updateNhanKhau(updated);
                 showAlert(Alert.AlertType.INFORMATION, "Thành công", "Đã cập nhật nhân khẩu " + hoTen + ".");
             }
             refreshCurrentHousehold(selectedHo.getId());
@@ -252,10 +256,32 @@ public class NhanKhauController {
                     .filter(nk -> nk.getId() != selectedNhanKhau.getId())
                     .collect(Collectors.toList());
             if (!others.isEmpty()) {
-                ChoiceDialog<NhanKhau> dialog = new ChoiceDialog<>(others.get(0), others);
+                Dialog<NhanKhau> dialog = new Dialog<>();
                 dialog.setTitle("Chỉ định Chủ hộ mới");
                 dialog.setHeaderText("Bạn đang xóa Chủ hộ hiện tại (" + selectedNhanKhau.getHoTen() + ").");
-                dialog.setContentText("Chọn thành viên làm Chủ hộ mới:");
+                dialog.getDialogPane().getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
+
+                ComboBox<NhanKhau> cbPick = new ComboBox<>(FXCollections.observableArrayList(others));
+                cbPick.setMaxWidth(Double.MAX_VALUE);
+                cbPick.setConverter(new StringConverter<>() {
+                    @Override
+                    public String toString(NhanKhau nk) {
+                        if (nk == null) return "";
+                        String cccdLabel = nk.getCccd() != null ? " — CCCD " + nk.getCccd() : "";
+                        return nk.getHoTen() + " (" + nk.getQuanHeChuHo() + cccdLabel + ")";
+                    }
+
+                    @Override
+                    public NhanKhau fromString(String s) {
+                        return null;
+                    }
+                });
+                cbPick.getSelectionModel().selectFirst();
+
+                VBox box = new VBox(8, new Label("Chọn thành viên làm Chủ hộ mới:"), cbPick);
+                dialog.getDialogPane().setContent(box);
+                dialog.setResultConverter(btn -> btn == ButtonType.OK ? cbPick.getValue() : null);
+
                 Optional<NhanKhau> picked = dialog.showAndWait();
                 if (picked.isEmpty()) {
                     return;

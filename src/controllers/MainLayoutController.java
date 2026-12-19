@@ -125,14 +125,6 @@ public class MainLayoutController {
 
     private void wireNavigation() {
         Map<Button, String[]> modulePages = new LinkedHashMap<>();
-        modulePages.put(btnNavHoKhau, new String[]{
-                "Quản lý Hộ gia đình / Căn hộ",
-                "Danh mục căn hộ, diện tích tính phí và thông tin chủ hộ"
-        });
-        modulePages.put(btnNavNhanKhau, new String[]{
-                "Quản lý Nhân khẩu",
-                "Danh sách thành viên trong hộ gia đình và cập nhật chủ hộ"
-        });
         modulePages.put(btnNavBienDong, new String[]{
                 "Biến động Nhân khẩu & Báo cáo",
                 "Ghi nhận tạm trú, tạm vắng, chuyển đến, chuyển đi và xuất báo cáo Excel"
@@ -226,7 +218,17 @@ public class MainLayoutController {
             throw new RuntimeException("Lỗi nạp ProfileView.fxml: " + e.getMessage(), e);
         }
     }
+
+
+    private boolean canAccessE2() {
+        return SessionManager.hasRole(AuthService.ROLE_TRUONG_BQT)
+                || SessionManager.hasRole(AuthService.ROLE_THANH_VIEN_BQT);
+    }
+
     private void openHoKhau() {
+        if (!canAccessE2()) {
+            return;
+        }
         setActiveNav(btnNavHoKhau);
         setHeader(
                 "Quản lý Hộ gia đình / Căn hộ",
@@ -242,6 +244,9 @@ public class MainLayoutController {
     }
 
     private void openNhanKhau() {
+        if (!canAccessE2()) {
+            return;
+        }
         setActiveNav(btnNavNhanKhau);
         setHeader(
                 "Quản lý Nhân khẩu",

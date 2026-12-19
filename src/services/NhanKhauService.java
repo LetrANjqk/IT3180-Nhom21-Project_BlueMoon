@@ -177,13 +177,13 @@ public class NhanKhauService {
                 before.toAuditJson(), nk.toAuditJson(), "Cập nhật thông tin nhân khẩu (UC05)"
             );
 
-            // Đồng bộ họ tên chủ hộ sang bảng ho_khau trong cùng Transaction
+            // Đồng bộ họ tên chủ hộ sang bảng ho_khau trong cùng Transaction (dùng before.getHoKhauId())
             if (wasChuHo && !nk.getHoTen().trim().equals(before.getHoTen())) {
-                syncTenChuHo(conn, nk.getHoKhauId(), nk.getHoTen().trim());
+                syncTenChuHo(conn, before.getHoKhauId(), nk.getHoTen().trim());
                 auditLogService.log(
-                    conn, userId, AuditLogService.ACTION_UPDATE, "ho_khau", nk.getHoKhauId(),
-                    "{\"ten_chu_ho\":\"" + before.getHoTen() + "\"}",
-                    "{\"ten_chu_ho\":\"" + nk.getHoTen().trim() + "\"}",
+                    conn, userId, AuditLogService.ACTION_UPDATE, "ho_khau", before.getHoKhauId(),
+                    "{\"ten_chu_ho\":\"" + escapeJson(before.getHoTen()) + "\"}",
+                    "{\"ten_chu_ho\":\"" + escapeJson(nk.getHoTen().trim()) + "\"}",
                     "Đồng bộ tên chủ hộ khi sửa nhân khẩu Chủ hộ (UC05)"
                 );
             }
@@ -319,7 +319,7 @@ public class NhanKhauService {
         auditLogService.log(
             conn, userId, AuditLogService.ACTION_UPDATE, "ho_khau", hoKhauId,
             null,
-            "{\"chu_ho_moi_id\":" + newChuHoId + ",\"ten_chu_ho\":\"" + newChuHo.getHoTen() + "\"}",
+            "{\"chu_ho_moi_id\":" + newChuHoId + ",\"ten_chu_ho\":\"" + escapeJson(newChuHo.getHoTen()) + "\"}",
             "Đổi chủ hộ và đồng bộ ho_khau.ten_chu_ho (UC05)"
         );
     }
@@ -367,6 +367,14 @@ public class NhanKhauService {
         }
         if (nk.getTrangThai() == null || nk.getTrangThai().isBlank()) {
             nk.setTrangThai("THUONG_TRU");
+        } else {
+            String st = nk.getTrangThai().trim().toUpperCase();
+            if (!"THUONG_TRU".equals(st) && !"TAM_TRU".equals(st) && !"TAM_VANG".equals(st)) {
+                throw new IllegalArgumentException(
+                    "Trạng thái nhân khẩu chỉ được chọn THUONG_TRU, TAM_TRU hoặc TAM_VANG."
+                );
+            }
+            nk.setTrangThai(st);
         }
     }
 
@@ -483,6 +491,15 @@ public class NhanKhauService {
         Timestamp updatedAt = rs.getTimestamp("updated_at");
         nk.setUpdatedAt(updatedAt != null ? updatedAt.toLocalDateTime() : null);
         return nk;
+    }
+
+
+    private String escapeJson(String s) {
+        if (s == null) return "";
+        return s.replace("\\", "\\\\")
+                .replace("\"", "\\\"")
+                .replace("\n", "\\n")
+                .replace("\r", "\\r");
     }
 
     private void rollbackQuietly(Connection conn) {
