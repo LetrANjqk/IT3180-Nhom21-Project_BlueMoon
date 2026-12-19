@@ -101,20 +101,27 @@ public class MainLayoutController {
     }
 
     private void applyRolePermissions() {
-        if (SessionManager.hasRole(AuthService.ROLE_TRUONG_BQT)) {
-            return;
-        }
-        // THANH_VIEN_BQT và THU_QUY đều không có quyền Quản trị & Nhật ký (UC15)
-        hideNode(btnNavAdmin);
+     if (SessionManager.hasRole(AuthService.ROLE_TRUONG_BQT)) {
+         return;
+     }
+     // THANH_VIEN_BQT và THU_QUY đều bị chặn Quản trị & Nhật ký (UC15)
+     hideNode(btnNavAdmin);
 
-        // THU_QUY không có quyền phân hệ Cư dân & Căn hộ (E2: UC04-UC07)
-        if (SessionManager.hasRole(AuthService.ROLE_THU_QUY)) {
-            hideNode(lblGroupDanCu);
-            hideNode(btnNavHoKhau);
-            hideNode(btnNavNhanKhau);
-            hideNode(btnNavBienDong);
-        }
-    }
+     // THANH_VIEN_BQT bị chặn Thu phí & Biên lai (UC11)
+     if (SessionManager.hasRole(AuthService.ROLE_THANH_VIEN_BQT)) {
+         hideNode(btnNavThuPhi);
+     }
+
+     // THU_QUY bị chặn Cư dân & Căn hộ (UC04-UC07) và Khoản thu / Lập kỳ thu (UC08-UC10)
+     if (SessionManager.hasRole(AuthService.ROLE_THU_QUY)) {
+         hideNode(lblGroupDanCu);
+         hideNode(btnNavHoKhau);
+         hideNode(btnNavNhanKhau);
+         hideNode(btnNavBienDong);
+         hideNode(btnNavKhoanThu);
+         hideNode(btnNavKyThu);
+     }
+ }
 
     private void wireNavigation() {
         Map<Button, String[]> modulePages = new LinkedHashMap<>();
@@ -259,8 +266,13 @@ public class MainLayoutController {
             hideNode(btnQuickDuyet);
             hideNode(lblAlertChoDuyet);
         }
+        if (SessionManager.hasRole(AuthService.ROLE_THANH_VIEN_BQT)) {
+            hideNode(btnQuickThuPhi);
+        }
 
-        if (btnQuickThuPhi != null && btnNavThuPhi != null) btnQuickThuPhi.setOnAction(e -> btnNavThuPhi.fire());
+        if (btnQuickThuPhi != null && btnNavThuPhi != null && btnNavThuPhi.isVisible()) {
+            btnQuickThuPhi.setOnAction(e -> btnNavThuPhi.fire());
+        }
         if (btnQuickDuyet != null && btnNavAdmin != null && btnNavAdmin.isVisible()) {
             btnQuickDuyet.setOnAction(e -> btnNavAdmin.fire());
         }

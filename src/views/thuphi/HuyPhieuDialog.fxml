@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TextArea?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<!--
+  SC10 / UC11 - Modal Hủy phiếu nộp (DA_HUY) bắt buộc nhập lý do
+  QUY TẮC BẮT BUỘC: Không sửa trực tiếp số tiền; hủy phiếu -> DA_HUY + Audit Log "CANCEL"
+-->
+<VBox maxWidth="520.0" minWidth="420.0" prefWidth="470.0" spacing="14.0"
+      style="-fx-background-color: #FFFFFF; -fx-border-color: #FCA5A5; -fx-border-width: 1.5; -fx-border-radius: 12; -fx-background-radius: 12; -fx-padding: 20;"
+      stylesheets="@../../application/application.css"
+      xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1">
+
+    <HBox alignment="CENTER_LEFT" spacing="8.0">
+        <Label styleClass="badge-danger" text="MODAL HỦY PHIẾU NỘP (DA_HUY)"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Label styleClass="caption" text="Lưu Audit Log: CANCEL"/>
+    </HBox>
+
+    <VBox spacing="4.0">
+        <Label fx:id="lblHuyMaBienLai" styleClass="h2-dark" text="Hủy giao dịch BL-YYYYMM-XXXX"/>
+        <Label fx:id="lblHuyThongTinPhieu" styleClass="caption" wrapText="true"
+               text="Thông tin căn hộ, khoản thu và số tiền sẽ hiển thị tại đây."/>
+    </VBox>
+
+    <Label maxWidth="Infinity" styleClass="alert-danger" wrapText="true"
+           text="Quy tắc kế toán: Không sửa trực tiếp số tiền đã thu. Khi xác nhận hủy, giao dịch sẽ chuyển sang trạng thái DA_HUY, công nợ phiếu thu được cập nhật lại trong cùng Transaction và ghi nhận Audit Log hành động CANCEL."/>
+
+    <VBox spacing="5.0">
+        <Label styleClass="field-label" text="Lý do hủy giao dịch (Bắt buộc) *"/>
+        <TextArea fx:id="txtLyDoHuy" prefRowCount="3"
+                  promptText="Ví dụ: Nhập nhầm số tiền 560.000đ thay vì 200.000đ..."
+                  styleClass="form-input" wrapText="true"/>
+    </VBox>
+
+    <Label fx:id="lblFormError" managed="false" maxWidth="Infinity" styleClass="alert-danger" visible="false" wrapText="true"/>
+
+    <HBox alignment="CENTER_RIGHT" spacing="10.0">
+        <Region HBox.hgrow="ALWAYS"/>
+        <Button fx:id="btnCloseCancel" styleClass="btn-outline" text="Đóng"/>
+        <Button fx:id="btnConfirmCancel" styleClass="btn-danger" text="Xác nhận Hủy phiếu"/>
+    </HBox>
+</VBox>
