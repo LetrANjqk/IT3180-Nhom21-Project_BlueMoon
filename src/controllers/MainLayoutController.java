@@ -129,14 +129,6 @@ public class MainLayoutController {
                 "Biến động Nhân khẩu & Báo cáo",
                 "Ghi nhận tạm trú, tạm vắng, chuyển đến, chuyển đi và xuất báo cáo Excel"
         });
-        modulePages.put(btnNavKhoanThu, new String[]{
-                "Danh mục Khoản thu",
-                "Thiết lập khoản thu bắt buộc theo diện tích và các đợt đóng góp tự nguyện"
-        });
-        modulePages.put(btnNavKyThu, new String[]{
-                "Lập kỳ thu hàng tháng",
-                "Khởi tạo danh sách phí hàng tháng và xuất thông báo thu tiền từng căn hộ"
-        });
         modulePages.put(btnNavThuPhi, new String[]{
                 "Thu phí & Biên lai",
                 "Ghi nhận khoản nộp, in biên lai và quản lý hủy giao dịch sai"
@@ -181,6 +173,29 @@ public class MainLayoutController {
         }
         if (btnNavNhanKhau != null) {
             btnNavNhanKhau.setOnAction(e -> openNhanKhau());
+        }
+        if (btnNavKhoanThu != null) {
+            btnNavKhoanThu.setOnAction(e -> openBillingView(btnNavKhoanThu, "Danh mục Khoản thu",
+                    "Thiết lập khoản thu bắt buộc và đợt đóng góp tự nguyện", "KhoanThuView.fxml"));
+        }
+        if (btnNavKyThu != null) {
+            btnNavKyThu.setOnAction(e -> openBillingView(btnNavKyThu, "Lập kỳ thu hàng tháng",
+                    "Lập kỳ, xem phiếu thu và xuất thông báo thu", "KyThuView.fxml"));
+        }
+    }
+
+    private void openBillingView(Button button, String title, String subtitle, String fileName) {
+        if (!SessionManager.hasRole(AuthService.ROLE_TRUONG_BQT)
+                && !SessionManager.hasRole(AuthService.ROLE_THANH_VIEN_BQT)) {
+            return;
+        }
+        try {
+            Parent view = createLoader("/views/khoanthu/" + fileName).load();
+            setActiveNav(button);
+            setHeader(title, subtitle);
+            setContent(view);
+        } catch (IOException e) {
+            throw new IllegalStateException("Lỗi nạp " + fileName, e);
         }
     }
 
