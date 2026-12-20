@@ -2,8 +2,14 @@ package services;
 
 import models.AuditLog;
 import utils.MysqlConnection;
+import utils.SessionManager;
 
-import java.sql.*;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Timestamp;
+import java.sql.Types;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -46,6 +52,14 @@ public class AuditLogService {
     }
 
     public List<AuditLog> getLogs(Integer userId, String hanhDong, LocalDate tuNgay, LocalDate denNgay) {
+        if (SessionManager.getCurrentUser() == null
+                || !SessionManager.hasRole(AuthService.ROLE_TRUONG_BQT)) {
+            throw new SecurityException("Chỉ vai trò Trưởng BQT (TRUONG_BQT) mới có quyền xem nhật ký thao tác hệ thống.");
+        }
+        if (tuNgay != null && denNgay != null && denNgay.isBefore(tuNgay)) {
+            throw new IllegalArgumentException("Khoảng ngày không hợp lệ (Đến ngày phải lớn hơn hoặc bằng Từ ngày).");
+        }
+
         StringBuilder sql = new StringBuilder(
             "SELECT id, user_id, hanh_dong, doi_tuong, doi_tuong_id, "
           + "gia_tri_truoc, gia_tri_sau, ly_do, thoi_gian FROM audit_log WHERE 1=1"
@@ -55,9 +69,9 @@ public class AuditLogService {
             sql.append(" AND user_id = ?");
             params.add(userId);
         }
-        if (hanhDong != null && !hanhDong.isBlank()) {
+        if (hanhDong != null && !hanhDong.isBlank() && !"ALL".equalsIgnoreCase(hanhDong.trim())) {
             sql.append(" AND hanh_dong = ?");
-            params.add(hanhDong);
+            params.add(hanhDong.trim().toUpperCase());
         }
         if (tuNgay != null) {
             sql.append(" AND thoi_gian >= ?");
@@ -67,7 +81,7 @@ public class AuditLogService {
             sql.append(" AND thoi_gian < ?");
             params.add(Timestamp.valueOf(denNgay.plusDays(1).atStartOfDay()));
         }
-        sql.append(" ORDER BY thoi_gian DESC");
+        sql.append(" ORDER BY thoi_gian DESC, id DESC");
 
         List<AuditLog> result = new ArrayList<>();
         try (Connection conn = MysqlConnection.getConnection();

@@ -52,7 +52,7 @@
         <HBox alignment="CENTER_LEFT" spacing="10.0" styleClass="table-card-header">
             <VBox spacing="2.0">
                 <Label styleClass="h2-dark" text="UC15b — Nhật ký thao tác hệ thống Audit Log (Chỉ đọc — Không cho phép sửa/xóa)"/>
-                <Label styleClass="caption" text="Lưu vết toàn bộ hành động nhạy cảm (CREATE, UPDATE, DELETE, CANCEL, APPROVE, LOCK, ROLE_CHANGE, EXPORT) thông qua AuditLogService"/>
+                <Label styleClass="caption" text="Lưu vết toàn bộ hành động nhạy cảm (CREATE, UPDATE, DELETE, CANCEL, ROLE_CHANGE, EXPORT) thông qua AuditLogService"/>
             </VBox>
             <Region HBox.hgrow="ALWAYS"/>
             <Label styleClass="badge-neutral" text="Read-Only Log"/>

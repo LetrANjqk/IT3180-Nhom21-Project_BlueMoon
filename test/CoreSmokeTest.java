@@ -69,7 +69,9 @@ public class CoreSmokeTest {
         // ST-04: Kiểm tra AuditLogService ghi và lọc log (sau đó dọn bản ghi test)
         AuditLogService auditService = new AuditLogService();
         auditService.log(adminId, AuditLogService.ACTION_CREATE, "test_core", null, null, "{}", "Smoke test");
+        SessionManager.setCurrentUser(admin);
         List<AuditLog> logs = auditService.getLogs(adminId, AuditLogService.ACTION_CREATE, LocalDate.now(), LocalDate.now());
+        SessionManager.clearSession();
         boolean found = logs.stream().anyMatch(l -> "test_core".equals(l.getDoiTuong()));
         if (!found) {
             throw new AssertionError("ST-04 thất bại: không đọc lại được bản ghi Audit Log.");
