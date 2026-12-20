@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<!--
+  SC14a / UC15a - Quản trị Tài khoản, Duyệt CHO_DUYET, Khóa/Mở khóa & Đổi vai trò
+  Controller: controllers.AdminController (gói phẳng controllers)
+  RBAC: Chỉ vai trò TRUONG_BQT được truy cập; chặn tự khóa / tự hạ quyền TRUONG_BQT duy nhất.
+-->
+<VBox spacing="16.0" styleClass="page-container" stylesheets="@../../application/application.css"
+      xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="controllers.AdminController">
+
+    <!-- Thanh lọc tài khoản -->
+    <HBox alignment="BOTTOM_LEFT" spacing="10.0" styleClass="card">
+        <VBox spacing="5.0" HBox.hgrow="ALWAYS">
+            <Label styleClass="field-label" text="Tìm kiếm tài khoản"/>
+            <TextField fx:id="txtKeywordUser" maxWidth="Infinity" onAction="#onSearchUsers"
+                       promptText="Nhập username hoặc họ tên..." styleClass="form-input"/>
+        </VBox>
+
+        <VBox minWidth="155.0" prefWidth="175.0" spacing="5.0">
+            <Label styleClass="field-label" text="Vai trò (Role)"/>
+            <ComboBox fx:id="cbRoleFilter" maxWidth="Infinity" styleClass="form-input"/>
+        </VBox>
+
+        <VBox minWidth="145.0" prefWidth="165.0" spacing="5.0">
+            <Label styleClass="field-label" text="Trạng thái"/>
+            <ComboBox fx:id="cbStatusFilter" maxWidth="Infinity" styleClass="form-input"/>
+        </VBox>
+
+        <Button fx:id="btnSearchUsers" minWidth="92.0" onAction="#onSearchUsers" styleClass="btn-primary"
+                text="Tìm kiếm"/>
+        <Button fx:id="btnRefreshUsers" minWidth="88.0" onAction="#onRefreshUsers" styleClass="btn-outline"
+                text="Làm mới"/>
+    </HBox>
+
+    <!-- Bảng danh sách tài khoản BQT -->
+    <VBox styleClass="table-card" VBox.vgrow="ALWAYS">
+        <HBox alignment="CENTER_LEFT" spacing="10.0" styleClass="table-card-header">
+            <VBox spacing="2.0">
+                <Label styleClass="h2-dark" text="UC15a — Quản lý tài khoản, Duyệt kích hoạt CHO_DUYET &amp; Phân quyền vai trò"/>
+                <Label styleClass="caption" text="Chỉ vai trò TRUONG_BQT có quyền kích hoạt tài khoản mới, thay đổi vai trò và khóa/mở khóa tài khoản"/>
+            </VBox>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Label fx:id="lblCountHoatDong" styleClass="badge-success" text="0 Hoạt động"/>
+            <Label fx:id="lblCountChoDuyet" styleClass="badge-warning" text="0 Chờ duyệt"/>
+            <Label fx:id="lblCountBiKhoa" styleClass="badge-danger" text="0 Bị khóa"/>
+        </HBox>
+
+        <TableView fx:id="tblUsers" minHeight="250.0" prefHeight="330.0" VBox.vgrow="ALWAYS">
+            <columns>
+                <TableColumn fx:id="colUsername" minWidth="110.0" prefWidth="130.0" styleClass="text-col" text="USERNAME"/>
+                <TableColumn fx:id="colHoTen" minWidth="140.0" prefWidth="175.0" styleClass="text-col" text="HỌ VÀ TÊN"/>
+                <TableColumn fx:id="colChucVu" minWidth="125.0" prefWidth="155.0" styleClass="text-col" text="CHỨC VỤ"/>
+                <TableColumn fx:id="colRole" minWidth="115.0" prefWidth="135.0" styleClass="center-col" text="VAI TRÒ (ROLE)"/>
+                <TableColumn fx:id="colTrangThai" minWidth="105.0" prefWidth="120.0" styleClass="center-col" text="TRẠNG THÁI"/>
+                <TableColumn fx:id="colEmail" minWidth="145.0" prefWidth="175.0" styleClass="text-col" text="EMAIL"/>
+            </columns>
+            <columnResizePolicy>
+                <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+            </columnResizePolicy>
+        </TableView>
+
+        <HBox alignment="CENTER_LEFT" spacing="10.0" styleClass="table-card-footer">
+            <Button fx:id="btnApproveUser" disable="true" onAction="#onApproveUser" styleClass="btn-success, btn-sm"
+                    text="Duyệt kích hoạt"/>
+            <Button fx:id="btnOpenChangeRole" disable="true" onAction="#onOpenChangeRole" styleClass="btn-primary, btn-sm"
+                    text="Đổi vai trò"/>
+            <Button fx:id="btnToggleLockUser" disable="true" onAction="#onToggleLockUser" styleClass="btn-danger, btn-sm"
+                    text="Khóa / Mở khóa"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Label fx:id="lblSelectedUserHint" styleClass="caption" text="Chọn một tài khoản trong bảng để thao tác quản trị"/>
+        </HBox>
+    </VBox>
+
+    <!-- Khung xác nhận Đổi vai trò (UC15a) — ẩn mặc định, hiện khi nhấn Đổi vai trò -->
+    <VBox fx:id="paneConfirmChangeRole" managed="false" spacing="12.0"
+          style="-fx-background-color: #FFFBEB; -fx-border-color: #F59E0B; -fx-border-width: 1.5; -fx-border-radius: 12; -fx-background-radius: 12; -fx-padding: 16;"
+          visible="false">
+        <HBox alignment="CENTER_LEFT" spacing="10.0">
+            <Label styleClass="badge-warning" text="XÁC NHẬN ĐỔI VAI TRÒ (UC15a)"/>
+            <Label fx:id="lblChangeRoleTitle" styleClass="h2-dark" text="Đổi vai trò tài khoản"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Label styleClass="caption" text="Hiệu lực từ phiên kế tiếp • Ghi Audit Log"/>
+        </HBox>
+
+        <HBox alignment="BOTTOM_LEFT" spacing="12.0">
+            <VBox minWidth="180.0" prefWidth="210.0" spacing="5.0">
+                <Label styleClass="field-label" text="Vai trò hiện tại (Chỉ đọc)"/>
+                <TextField fx:id="txtCurrentRole" editable="false" maxWidth="Infinity" styleClass="form-input-readonly"/>
+            </VBox>
+
+            <VBox minWidth="190.0" prefWidth="220.0" spacing="5.0">
+                <Label styleClass="field-label" text="Chọn vai trò mới *"/>
+                <ComboBox fx:id="cbNewRole" maxWidth="Infinity" styleClass="form-input"/>
+            </VBox>
+
+            <VBox spacing="5.0" HBox.hgrow="ALWAYS">
+                <Label styleClass="field-label" text="Lý do điều chỉnh (Audit Log) *"/>
+                <TextField fx:id="txtChangeRoleReason" maxWidth="Infinity"
+                           promptText="Ví dụ: Phân công kiêm nhiệm thu phí kỳ 12/2026" styleClass="form-input"/>
+            </VBox>
+
+            <Button fx:id="btnConfirmChangeRole" minWidth="105.0" onAction="#onConfirmChangeRole"
+                    styleClass="btn-primary" text="Xác nhận"/>
+            <Button fx:id="btnCancelChangeRole" minWidth="74.0" onAction="#onCancelChangeRole"
+                    styleClass="btn-outline" text="Hủy"/>
+        </HBox>
+    </VBox>
+</VBox>
