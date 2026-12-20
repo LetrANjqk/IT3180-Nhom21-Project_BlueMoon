@@ -131,7 +131,8 @@
     <TabPane fx:id="tabPaneBienDongBaoCao" tabClosingPolicy="UNAVAILABLE" VBox.vgrow="ALWAYS">
         <tabs>
             <Tab fx:id="tabLichSuBienDong" text="Lịch sử Biến động Nhân khẩu (UC06)">
-                <VBox styleClass="table-card" style="-fx-margin: 10 0 0 0;" VBox.vgrow="ALWAYS">
+                <VBox style="-fx-padding: 10 0 0 0;">
+                <VBox styleClass="table-card" VBox.vgrow="ALWAYS">
                     <HBox alignment="CENTER_LEFT" spacing="10.0" styleClass="table-card-header">
                         <VBox spacing="2.0">
                             <Label styleClass="h2-dark" text="Lịch sử biến động nhân khẩu (Mới nhất ở trên cùng)"/>
@@ -160,9 +161,11 @@
                         <Label styleClass="caption" text="Định dạng ngày: dd/MM/yyyy"/>
                     </HBox>
                 </VBox>
+                </VBox>
             </Tab>
 
             <Tab fx:id="tabBaoCaoNhanKhau" text="Xem trước Báo cáo Nhân khẩu (UC07)">
+                <VBox style="-fx-padding: 10 0 0 0;">
                 <VBox styleClass="table-card" VBox.vgrow="ALWAYS">
                     <HBox alignment="CENTER_LEFT" spacing="10.0" styleClass="table-card-header">
                         <VBox spacing="2.0">
@@ -191,6 +194,7 @@
                         <Region HBox.hgrow="ALWAYS"/>
                         <Label styleClass="caption" text="Xuất báo cáo sử dụng Apache POI (utils.ExcelExporter)"/>
                     </HBox>
+                </VBox>
                 </VBox>
             </Tab>
         </tabs>
