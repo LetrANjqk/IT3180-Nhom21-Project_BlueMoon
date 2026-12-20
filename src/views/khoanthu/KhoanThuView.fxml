@@ -83,9 +83,9 @@
             </HBox>
 
             <VBox spacing="5.0">
-                <Label styleClass="field-label" text="Mã khoản thu *"/>
-                <TextField fx:id="txtMaKhoanThu" maxWidth="Infinity" promptText="Ví dụ: PDV, PQL, QVN2026" styleClass="form-input"/>
-                <Label styleClass="caption" text="Mã khoản thu phải duy nhất trong toàn hệ thống"/>
+                <Label styleClass="field-label" text="Mã khoản thu"/>
+                <TextField fx:id="txtMaKhoanThu" editable="false" maxWidth="Infinity" promptText="Hệ thống tự sinh" styleClass="form-input"/>
+                <Label styleClass="caption" text="Mã duy nhất được cấp khi lưu"/>
             </VBox>
 
             <VBox spacing="5.0">
