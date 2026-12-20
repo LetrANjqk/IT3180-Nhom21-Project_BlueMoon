@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.DatePicker?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<!--
+  SC14b / UC15b - Nhật ký thao tác hệ thống Audit Log (Chỉ đọc — Read-Only)
+  Controller: controllers.AdminController (gói phẳng controllers)
+  QUY TẮC BẮT BUỘC: Chỉ vai trò TRUONG_BQT được xem; tuyệt đối KHÔNG có nút sửa hoặc xóa log.
+-->
+<VBox spacing="16.0" styleClass="page-container" stylesheets="@../../application/application.css"
+      xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="controllers.AdminController">
+
+    <!-- Thanh bộ lọc Audit Log -->
+    <HBox alignment="BOTTOM_LEFT" spacing="10.0" styleClass="card">
+        <VBox minWidth="150.0" prefWidth="180.0" spacing="5.0" HBox.hgrow="ALWAYS">
+            <Label styleClass="field-label" text="Người thực hiện"/>
+            <ComboBox fx:id="cbLogUser" maxWidth="Infinity" styleClass="form-input"/>
+        </VBox>
+
+        <VBox minWidth="165.0" prefWidth="200.0" spacing="5.0" HBox.hgrow="ALWAYS">
+            <Label styleClass="field-label" text="Hành động"/>
+            <ComboBox fx:id="cbLogAction" maxWidth="Infinity" styleClass="form-input"/>
+        </VBox>
+
+        <VBox minWidth="130.0" prefWidth="145.0" spacing="5.0">
+            <Label styleClass="field-label" text="Từ ngày"/>
+            <DatePicker fx:id="dpLogTuNgay" maxWidth="Infinity" promptText="dd/MM/yyyy" styleClass="form-input"/>
+        </VBox>
+
+        <VBox minWidth="130.0" prefWidth="145.0" spacing="5.0">
+            <Label styleClass="field-label" text="Đến ngày"/>
+            <DatePicker fx:id="dpLogDenNgay" maxWidth="Infinity" promptText="dd/MM/yyyy" styleClass="form-input"/>
+        </VBox>
+
+        <Button fx:id="btnFilterLogs" minWidth="108.0" onAction="#onFilterLogs" styleClass="btn-dark"
+                text="Lọc nhật ký"/>
+        <Button fx:id="btnResetLogFilter" minWidth="80.0" onAction="#onResetLogFilter" styleClass="btn-outline"
+                text="Xóa lọc"/>
+    </HBox>
+
+    <!-- Bảng Nhật ký Audit Log (Chỉ đọc) -->
+    <VBox styleClass="table-card" VBox.vgrow="ALWAYS">
+        <HBox alignment="CENTER_LEFT" spacing="10.0" styleClass="table-card-header">
+            <VBox spacing="2.0">
+                <Label styleClass="h2-dark" text="UC15b — Nhật ký thao tác hệ thống Audit Log (Chỉ đọc — Không cho phép sửa/xóa)"/>
+                <Label styleClass="caption" text="Lưu vết toàn bộ hành động nhạy cảm (CREATE, UPDATE, DELETE, CANCEL, APPROVE, LOCK, ROLE_CHANGE, EXPORT) thông qua AuditLogService"/>
+            </VBox>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Label styleClass="badge-neutral" text="Read-Only Log"/>
+        </HBox>
+
+        <TableView fx:id="tblAuditLogs" minHeight="340.0" prefHeight="460.0" VBox.vgrow="ALWAYS">
+            <columns>
+                <TableColumn fx:id="colLogTime" minWidth="120.0" prefWidth="140.0" styleClass="center-col" text="THỜI ĐIỂM"/>
+                <TableColumn fx:id="colLogUser" minWidth="105.0" prefWidth="125.0" styleClass="text-col" text="NGƯỜI THỰC HIỆN"/>
+                <TableColumn fx:id="colLogAction" minWidth="95.0" prefWidth="115.0" styleClass="center-col" text="HÀNH ĐỘNG"/>
+                <TableColumn fx:id="colLogTarget" minWidth="120.0" prefWidth="145.0" styleClass="text-col" text="ĐỐI TƯỢNG"/>
+                <TableColumn fx:id="colLogDetail" minWidth="260.0" prefWidth="400.0" styleClass="text-col" text="GIÁ TRỊ SAU / LÝ DO"/>
+            </columns>
+            <columnResizePolicy>
+                <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+            </columnResizePolicy>
+        </TableView>
+
+        <HBox alignment="CENTER_LEFT" styleClass="table-card-footer">
+            <Label fx:id="lblAuditLogFooter" styleClass="caption" text="Hiển thị các bản ghi nhật ký gần nhất • Sắp xếp mới nhất trên cùng"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Label styleClass="caption" text="Audit Log chỉ đọc — Bảo toàn dữ liệu đối soát (TRUONG_BQT)"/>
+        </HBox>
+    </VBox>
+</VBox>

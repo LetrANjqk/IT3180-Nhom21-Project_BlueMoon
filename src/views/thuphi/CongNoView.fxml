@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.RowConstraints?>
+<?import javafx.scene.layout.VBox?>
+
+<!--
+  SC11 / UC12 - Theo dõi hộ chưa nộp / nộp thiếu & Công nợ bắt buộc
+  Controller: controllers.ThuPhiController (gói phẳng controllers)
+  Đồng bộ 100% fx:id & onAction với nhánh feature/e4-congno; chỉ tính khoản bắt buộc & giao dịch HOP_LE.
+-->
+<VBox spacing="16.0" styleClass="page-container" stylesheets="@../../application/application.css"
+      xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="controllers.ThuPhiController">
+
+    <!-- Thanh bộ lọc công nợ -->
+    <HBox alignment="BOTTOM_LEFT" spacing="12.0" styleClass="card">
+        <VBox minWidth="135.0" prefWidth="160.0" spacing="5.0">
+            <Label styleClass="field-label" text="Kỳ thu"/>
+            <ComboBox fx:id="cbKyCongNo" maxWidth="Infinity" promptText="Chọn kỳ thu" styleClass="form-input"/>
+        </VBox>
+
+        <VBox minWidth="165.0" prefWidth="195.0" spacing="5.0" HBox.hgrow="ALWAYS">
+            <Label styleClass="field-label" text="Khoản thu bắt buộc"/>
+            <ComboBox fx:id="cbKhoanThuCongNo" maxWidth="Infinity" styleClass="form-input"/>
+        </VBox>
+
+        <VBox minWidth="145.0" prefWidth="165.0" spacing="5.0" HBox.hgrow="ALWAYS">
+            <Label styleClass="field-label" text="Trạng thái"/>
+            <ComboBox fx:id="cbTrangThaiCongNo" maxWidth="Infinity" styleClass="form-input"/>
+        </VBox>
+
+        <VBox minWidth="125.0" prefWidth="150.0" spacing="5.0">
+            <Label styleClass="field-label" text="Mã căn hộ"/>
+            <TextField fx:id="txtMaCanHoCongNo" maxWidth="Infinity" onAction="#onLamMoiCongNo"
+                       promptText="Ví dụ: P1804" styleClass="form-input"/>
+        </VBox>
+
+        <Button fx:id="btnLamMoiCongNo" minWidth="88.0" onAction="#onLamMoiCongNo" styleClass="btn-outline"
+                text="Làm mới"/>
+        <Button fx:id="btnXuatCongNo" minWidth="132.0" onAction="#onXuatCongNo" styleClass="btn-success"
+                text="Xuất Excel (.xlsx)"/>
+    </HBox>
+
+    <!-- 4 Thẻ KPI Công nợ -->
+    <GridPane hgap="14.0">
+        <columnConstraints>
+            <ColumnConstraints hgrow="ALWAYS" percentWidth="25.0"/>
+            <ColumnConstraints hgrow="ALWAYS" percentWidth="25.0"/>
+            <ColumnConstraints hgrow="ALWAYS" percentWidth="25.0"/>
+            <ColumnConstraints hgrow="ALWAYS" percentWidth="25.0"/>
+        </columnConstraints>
+        <rowConstraints>
+            <RowConstraints vgrow="NEVER"/>
+        </rowConstraints>
+
+        <VBox spacing="6.0" styleClass="kpi-card" GridPane.columnIndex="0">
+            <Label styleClass="kpi-title" text="SỐ HỘ CÒN CÔNG NỢ"/>
+            <Label fx:id="lblSoHoNo" styleClass="kpi-value-red" text="0 hộ"/>
+            <Label styleClass="kpi-sub" text="Hộ chưa hoàn tất phí bắt buộc"/>
+        </VBox>
+
+        <VBox spacing="6.0" styleClass="kpi-card" GridPane.columnIndex="1">
+            <Label styleClass="kpi-title" text="TỔNG TIỀN CÒN THIẾU"/>
+            <Label fx:id="lblTongTienNo" styleClass="kpi-value-red" text="0 VNĐ"/>
+            <Label styleClass="kpi-sub" text="Loại trừ tuyệt đối phiếu DA_HUY"/>
+        </VBox>
+
+        <VBox spacing="6.0" styleClass="kpi-card" GridPane.columnIndex="2">
+            <Label styleClass="kpi-title" text="NỘP MỘT PHẦN"/>
+            <Label fx:id="lblHoNopMotPhan" styleClass="kpi-value-blue" text="0 hộ"/>
+            <Label styleClass="kpi-sub" text="Đã đóng một phần nghĩa vụ kỳ"/>
+        </VBox>
+
+        <VBox spacing="6.0" styleClass="kpi-card" GridPane.columnIndex="3">
+            <Label styleClass="kpi-title" text="CHƯA NỘP HOÀN TOÀN"/>
+            <Label fx:id="lblHoChuaNop" styleClass="kpi-value-red" text="0 hộ"/>
+            <Label styleClass="kpi-sub" text="Chưa phát sinh giao dịch hợp lệ"/>
+        </VBox>
+    </GridPane>
+
+    <!-- Bảng danh sách chi tiết công nợ bắt buộc -->
+    <VBox styleClass="table-card" VBox.vgrow="ALWAYS">
+        <HBox alignment="CENTER_LEFT" spacing="10.0" styleClass="table-card-header">
+            <VBox spacing="2.0">
+                <Label fx:id="lblTieuDeCongNo" styleClass="h2-dark" text="Danh sách chi tiết công nợ bắt buộc"/>
+                <Label styleClass="caption" text="Các khoản đóng góp tự nguyện được loại trừ hoàn toàn khỏi danh sách công nợ theo đúng SRS"/>
+            </VBox>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Label fx:id="lblHanCongNo" styleClass="badge-danger" text="Hạn nộp: --/--/----"/>
+        </HBox>
+
+        <TableView fx:id="tblCongNo" minHeight="270.0" prefHeight="390.0" VBox.vgrow="ALWAYS">
+            <columns>
+                <TableColumn fx:id="colMaCanHoNo" minWidth="78.0" prefWidth="90.0" styleClass="text-col" text="MÃ CĂN HỘ"/>
+                <TableColumn fx:id="colChuHoNo" minWidth="104.0" prefWidth="147.0" styleClass="text-col" text="CHỦ HỘ"/>
+                <TableColumn fx:id="colSoDienThoaiNo" minWidth="94.0" prefWidth="108.0" styleClass="center-col" text="SĐT LIÊN HỆ"/>
+                <TableColumn fx:id="colKhoanThuNo" minWidth="108.0" prefWidth="132.0" styleClass="text-col" text="KHOẢN THU"/>
+                <TableColumn fx:id="colPhaiNopNo" minWidth="91.0" prefWidth="117.0" styleClass="money-col" text="PHẢI NỘP (VNĐ)"/>
+                <TableColumn fx:id="colDaNopNo" minWidth="86.0" prefWidth="112.0" styleClass="money-col" text="ĐÃ NỘP (VNĐ)"/>
+                <TableColumn fx:id="colConThieuNo" minWidth="98.0" prefWidth="121.0" styleClass="money-col" text="CÒN THIẾU (VNĐ)"/>
+                <TableColumn fx:id="colTrangThaiNo" minWidth="95.0" prefWidth="111.0" styleClass="center-col" text="TRẠNG THÁI"/>
+                <TableColumn fx:id="colQuaHanNo" minWidth="68.0" prefWidth="85.0" styleClass="center-col" text="QUÁ HẠN"/>
+            </columns>
+            <columnResizePolicy>
+                <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+            </columnResizePolicy>
+        </TableView>
+
+        <HBox alignment="CENTER_LEFT" styleClass="table-card-footer">
+            <Label fx:id="lblFooterCongNo" styleClass="caption" text="Chọn kỳ thu để xem công nợ."/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Label styleClass="caption" text="Chỉ theo dõi khoản thu bắt buộc — Loại trừ khoản tự nguyện (SRS UC12)"/>
+        </HBox>
+    </VBox>
+</VBox>
