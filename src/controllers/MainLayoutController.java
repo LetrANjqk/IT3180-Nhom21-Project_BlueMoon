@@ -125,10 +125,6 @@ public class MainLayoutController {
 
     private void wireNavigation() {
         Map<Button, String[]> modulePages = new LinkedHashMap<>();
-        modulePages.put(btnNavBienDong, new String[]{
-                "Biến động Nhân khẩu & Báo cáo",
-                "Ghi nhận tạm trú, tạm vắng, chuyển đến, chuyển đi và xuất báo cáo Excel"
-        });
         modulePages.put(btnNavKhoanThu, new String[]{
                 "Danh mục Khoản thu",
                 "Thiết lập khoản thu bắt buộc theo diện tích và các đợt đóng góp tự nguyện"
@@ -181,6 +177,9 @@ public class MainLayoutController {
         }
         if (btnNavNhanKhau != null) {
             btnNavNhanKhau.setOnAction(e -> openNhanKhau());
+        }
+        if (btnNavBienDong != null) {
+            btnNavBienDong.setOnAction(e -> openBienDongBaoCao());
         }
     }
 
@@ -258,6 +257,25 @@ public class MainLayoutController {
             setContent(root);
         } catch (IOException e) {
             throw new RuntimeException("Lỗi nạp NhanKhauView.fxml: " + e.getMessage(), e);
+        }
+    }
+
+
+    private void openBienDongBaoCao() {
+        if (!canAccessE2()) {
+            return;
+        }
+        setActiveNav(btnNavBienDong);
+        setHeader(
+                "Biến động Nhân khẩu & Báo cáo",
+                "Ghi nhận tạm trú, tạm vắng, chuyển đến, chuyển đi, sinh mới, qua đời và xuất báo cáo Excel"
+        );
+        FXMLLoader loader = createLoader("/views/nhankhau/BaoCaoNhanKhauView.fxml");
+        try {
+            Parent root = loader.load();
+            setContent(root);
+        } catch (IOException e) {
+            throw new RuntimeException("Lỗi nạp BaoCaoNhanKhauView.fxml: " + e.getMessage(), e);
         }
     }
 
