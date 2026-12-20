@@ -101,38 +101,30 @@ public class MainLayoutController {
     }
 
     private void applyRolePermissions() {
-     if (SessionManager.hasRole(AuthService.ROLE_TRUONG_BQT)) {
-         return;
-     }
-     // THANH_VIEN_BQT và THU_QUY đều bị chặn Quản trị & Nhật ký (UC15)
-     hideNode(btnNavAdmin);
+        if (SessionManager.hasRole(AuthService.ROLE_TRUONG_BQT)) {
+            return;
+        }
+        // THANH_VIEN_BQT và THU_QUY đều bị chặn Quản trị & Nhật ký (UC15)
+        hideNode(btnNavAdmin);
 
-     // THANH_VIEN_BQT bị chặn Thu phí & Biên lai (UC11)
-     if (SessionManager.hasRole(AuthService.ROLE_THANH_VIEN_BQT)) {
-         hideNode(btnNavThuPhi);
-     }
+        // THANH_VIEN_BQT bị chặn Thu phí & Biên lai (UC11)
+        if (SessionManager.hasRole(AuthService.ROLE_THANH_VIEN_BQT)) {
+            hideNode(btnNavThuPhi);
+        }
 
-     // THU_QUY bị chặn Cư dân & Căn hộ (UC04-UC07) và Khoản thu / Lập kỳ thu (UC08-UC10)
-     if (SessionManager.hasRole(AuthService.ROLE_THU_QUY)) {
-         hideNode(lblGroupDanCu);
-         hideNode(btnNavHoKhau);
-         hideNode(btnNavNhanKhau);
-         hideNode(btnNavBienDong);
-         hideNode(btnNavKhoanThu);
-         hideNode(btnNavKyThu);
-     }
- }
+        // THU_QUY bị chặn Cư dân & Căn hộ (UC04-UC07) và Khoản thu / Lập kỳ thu (UC08-UC10)
+        if (SessionManager.hasRole(AuthService.ROLE_THU_QUY)) {
+            hideNode(lblGroupDanCu);
+            hideNode(btnNavHoKhau);
+            hideNode(btnNavNhanKhau);
+            hideNode(btnNavBienDong);
+            hideNode(btnNavKhoanThu);
+            hideNode(btnNavKyThu);
+        }
+    }
 
     private void wireNavigation() {
         Map<Button, String[]> modulePages = new LinkedHashMap<>();
-        modulePages.put(btnNavKhoanThu, new String[]{
-                "Danh mục Khoản thu",
-                "Thiết lập khoản thu bắt buộc theo diện tích và các đợt đóng góp tự nguyện"
-        });
-        modulePages.put(btnNavKyThu, new String[]{
-                "Lập kỳ thu hàng tháng",
-                "Khởi tạo danh sách phí hàng tháng và xuất thông báo thu tiền từng căn hộ"
-        });
         modulePages.put(btnNavThuPhi, new String[]{
                 "Thu phí & Biên lai",
                 "Ghi nhận khoản nộp, in biên lai và quản lý hủy giao dịch sai"
@@ -180,6 +172,29 @@ public class MainLayoutController {
         }
         if (btnNavBienDong != null) {
             btnNavBienDong.setOnAction(e -> openBienDongBaoCao());
+        }
+        if (btnNavKhoanThu != null) {
+            btnNavKhoanThu.setOnAction(e -> openBillingView(btnNavKhoanThu, "Danh mục Khoản thu",
+                    "Thiết lập khoản thu bắt buộc và đợt đóng góp tự nguyện", "KhoanThuView.fxml"));
+        }
+        if (btnNavKyThu != null) {
+            btnNavKyThu.setOnAction(e -> openBillingView(btnNavKyThu, "Lập kỳ thu hàng tháng",
+                    "Lập kỳ, xem phiếu thu và xuất thông báo thu", "KyThuView.fxml"));
+        }
+    }
+
+    private void openBillingView(Button button, String title, String subtitle, String fileName) {
+        if (!SessionManager.hasRole(AuthService.ROLE_TRUONG_BQT)
+                && !SessionManager.hasRole(AuthService.ROLE_THANH_VIEN_BQT)) {
+            return;
+        }
+        try {
+            Parent view = createLoader("/views/khoanthu/" + fileName).load();
+            setActiveNav(button);
+            setHeader(title, subtitle);
+            setContent(view);
+        } catch (IOException e) {
+            throw new IllegalStateException("Lỗi nạp " + fileName, e);
         }
     }
 
@@ -259,7 +274,6 @@ public class MainLayoutController {
             throw new RuntimeException("Lỗi nạp NhanKhauView.fxml: " + e.getMessage(), e);
         }
     }
-
 
     private void openBienDongBaoCao() {
         if (!canAccessE2()) {

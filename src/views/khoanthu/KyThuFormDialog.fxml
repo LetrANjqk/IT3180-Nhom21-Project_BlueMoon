@@ -34,8 +34,8 @@
     </HBox>
 
     <VBox spacing="5.0">
-        <Label styleClass="field-label" text="Tên kỳ thu *"/>
-        <TextField fx:id="txtTenKyThu" maxWidth="Infinity" promptText="Ví dụ: Kỳ thu Tháng 12/2026" styleClass="form-input"/>
+        <Label styleClass="field-label" text="Ghi chú kỳ thu"/>
+        <TextField fx:id="txtTenKyThu" maxWidth="Infinity" promptText="Không bắt buộc" styleClass="form-input"/>
     </VBox>
 
     <VBox spacing="5.0">
