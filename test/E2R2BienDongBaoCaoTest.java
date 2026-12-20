@@ -13,13 +13,14 @@ import java.io.File;
 import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
+import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.LocalDate;
 import java.util.List;
 
 /**
  * Kiểm thử tích hợp UC06 (Biến động nhân khẩu) & UC07 (Báo cáo nhân khẩu / Xuất Excel).
- * Tự dọn sạch toàn bộ bản ghi test và tệp .xlsx tạm sau khi chạy.
+ * Tự dọn sạch toàn bộ bản ghi test (kể cả audit_log bao_cao_nhan_khau) và tệp .xlsx tạm sau khi chạy.
  */
 public class E2R2BienDongBaoCaoTest {
     private static int pass = 0;
@@ -33,6 +34,8 @@ public class E2R2BienDongBaoCaoTest {
         Integer hoKhauId = null;
         Integer chuHoId = null;
         Integer conId = null;
+        Integer tamTruMoiId = null;
+        int maxAuditLogIdBefore = getMaxAuditLogId();
 
         File tmpExcel = new File("test_e2_r2_baocao.xlsx");
 
@@ -67,16 +70,30 @@ public class E2R2BienDongBaoCaoTest {
             chuHo.setTrangThai("THUONG_TRU");
             chuHoId = nhanKhauService.createNhanKhau(chuHo);
 
-            // T3: Chặn den_ngay < tu_ngay
+            // T3: Chặn ngày không hợp lệ ở recordBienDong, getBienDongHistory, getBaoCaoNhanKhau
             BienDongNhanKhau badDate = new BienDongNhanKhau();
             badDate.setNhanKhauId(chuHoId);
             badDate.setLoaiBienDong("TAM_VANG");
             badDate.setTuNgay(LocalDate.of(2026, 12, 10));
             badDate.setDenNgay(LocalDate.of(2026, 12, 1));
-            assertThrows("R2-03: Chặn ngày hiệu lực den_ngay < tu_ngay",
+            assertThrows("R2-03a: Chặn den_ngay < tu_ngay ở recordBienDong",
                     IllegalArgumentException.class, () -> nhanKhauService.recordBienDong(badDate, null, null));
+            assertThrows("R2-03b: Chặn den_ngay < tu_ngay ở getBienDongHistory",
+                    IllegalArgumentException.class,
+                    () -> nhanKhauService.getBienDongHistory(null, "ALL", LocalDate.of(2026, 12, 10), LocalDate.of(2026, 12, 1)));
+            assertThrows("R2-03c: Chặn den_ngay < tu_ngay ở getBaoCaoNhanKhau",
+                    IllegalArgumentException.class,
+                    () -> nhanKhauService.getBaoCaoNhanKhau("ALL", LocalDate.of(2026, 12, 10), LocalDate.of(2026, 12, 1)));
 
-            // T4: UC06 thêm nhân khẩu mới qua SINH_MOI trong 1 Transaction
+            // Chặn gọi nhầm SINH_MOI / CHUYEN_DEN vào recordBienDong
+            BienDongNhanKhau wrongMethod = new BienDongNhanKhau();
+            wrongMethod.setNhanKhauId(chuHoId);
+            wrongMethod.setLoaiBienDong("SINH_MOI");
+            wrongMethod.setTuNgay(LocalDate.now());
+            assertThrows("R2-03d: Chặn gọi SINH_MOI ở recordBienDong (nhân khẩu đã có)",
+                    IllegalArgumentException.class, () -> nhanKhauService.recordBienDong(wrongMethod, null, null));
+
+            // T4: UC06 thêm nhân khẩu mới qua SINH_MOI & TAM_TRU người mới
             NhanKhau con = new NhanKhau();
             con.setHoKhauId(hoKhauId);
             con.setHoTen("Lê Thành Viên");
@@ -90,9 +107,27 @@ public class E2R2BienDongBaoCaoTest {
             bdSinh.setLyDo("Test UC06 sinh mới");
             int bdSinhId = nhanKhauService.recordBienDongNhanKhauMoi(con, bdSinh);
             conId = con.getId();
-            assertTrue("R2-04: recordBienDongNhanKhauMoi tạo cả NK lẫn biến động", bdSinhId > 0 && conId > 0);
+            assertTrue("R2-04a: recordBienDongNhanKhauMoi (SINH_MOI) tạo cả NK lẫn biến động", bdSinhId > 0 && conId > 0);
 
-            // T5: Chủ hộ CHUYEN_DI bắt buộc chọn Chủ hộ thay thế
+            NhanKhau khachTamTru = new NhanKhau();
+            khachTamTru.setHoKhauId(hoKhauId);
+            khachTamTru.setHoTen("Phạm Tạm Trú Mới");
+            khachTamTru.setNgaySinh(LocalDate.of(2000, 7, 20));
+            khachTamTru.setGioiTinh("NAM");
+            khachTamTru.setCccd("990000000203");
+            khachTamTru.setQuanHeChuHo("Tạm trú");
+            BienDongNhanKhau bdTamTru = new BienDongNhanKhau();
+            bdTamTru.setLoaiBienDong("TAM_TRU");
+            bdTamTru.setTuNgay(LocalDate.now());
+            bdTamTru.setDenNgay(LocalDate.now().plusMonths(3));
+            bdTamTru.setNoiDenDi("Bắc Ninh");
+            bdTamTru.setLyDo("Test tạm trú người ngoài");
+            int bdTamTruId = nhanKhauService.recordBienDongNhanKhauMoi(khachTamTru, bdTamTru);
+            tamTruMoiId = khachTamTru.getId();
+            assertTrue("R2-04b: recordBienDongNhanKhauMoi (TAM_TRU người mới) thành công",
+                    bdTamTruId > 0 && tamTruMoiId > 0);
+
+            // T5: Chủ hộ CHUYEN_DI bắt buộc chọn Chủ hộ thay thế + chặn lặp lại trên người đã KHONG_CON_CU_TRU
             BienDongNhanKhau bdChuyenDi = new BienDongNhanKhau();
             bdChuyenDi.setNhanKhauId(chuHoId);
             bdChuyenDi.setLoaiBienDong("CHUYEN_DI");
@@ -103,17 +138,25 @@ public class E2R2BienDongBaoCaoTest {
 
             int bdCdId = nhanKhauService.recordBienDong(bdChuyenDi, conId, "Khác");
             HoKhau afterLeave = hoKhauService.getHoKhauById(hoKhauId);
-            assertTrue("R2-06: Chủ hộ CHUYEN_DI đổi chủ hộ và đồng bộ ten_chu_ho",
+            assertTrue("R2-06a: Chủ hộ CHUYEN_DI đổi chủ hộ và đồng bộ ten_chu_ho",
                     bdCdId > 0 && "Lê Thành Viên".equals(afterLeave.getTenChuHo()));
 
-            // T6: UC06 history + UC07 summary + Export Excel UTF-8
-            List<BienDongView> history = nhanKhauService.getBienDongHistory(hoKhauId, "ALL", null, null);
-            BaoCaoNhanKhauSummary summary = nhanKhauService.getBaoCaoNhanKhau("DANG_CU_TRU");
-            assertTrue("R2-07: Truy vấn lịch sử biến động & tổng hợp báo cáo thành công",
-                    history.size() >= 2 && summary.getTongHoDangO() > 0);
+            assertThrows("R2-06b: Chặn CHUYEN_DI lặp lại trên nhân khẩu đã KHONG_CON_CU_TRU",
+                    IllegalStateException.class, () -> nhanKhauService.recordBienDong(bdChuyenDi, null, null));
 
-            boolean exported = nhanKhauService.exportBaoCaoNhanKhau("DANG_CU_TRU", tmpExcel);
-            assertTrue("R2-08: Xuất Excel UTF-8 thành công",
+            // T6: UC06 history + UC07 summary có lọc ngày + Export Excel UTF-8
+            List<BienDongView> history = nhanKhauService.getBienDongHistory(hoKhauId, "ALL", null, null);
+            BaoCaoNhanKhauSummary summaryAll = nhanKhauService.getBaoCaoNhanKhau("DANG_CU_TRU");
+            BaoCaoNhanKhauSummary summaryToday = nhanKhauService.getBaoCaoNhanKhau("DANG_CU_TRU", LocalDate.now(), LocalDate.now());
+            BaoCaoNhanKhauSummary summaryEmpty = nhanKhauService.getBaoCaoNhanKhau("DANG_CU_TRU",
+                    LocalDate.of(2010, 1, 1), LocalDate.of(2010, 1, 2));
+            assertTrue("R2-07a: Lịch sử biến động >= 3 & tổng hợp báo cáo thành công",
+                    history.size() >= 3 && summaryAll.getTongHoDangO() > 0);
+            assertTrue("R2-07b: Lọc báo cáo UC07 theo khoảng ngày hoạt động đúng",
+                    summaryToday.getDanhSachChiTiet().size() >= 2 && summaryEmpty.getDanhSachChiTiet().isEmpty());
+
+            boolean exported = nhanKhauService.exportBaoCaoNhanKhau("DANG_CU_TRU", LocalDate.now(), LocalDate.now(), tmpExcel);
+            assertTrue("R2-08: Xuất Excel UTF-8 (có khoảng ngày) thành công",
                     exported && tmpExcel.exists() && tmpExcel.length() > 0);
         } catch (Exception e) {
             total++;
@@ -123,7 +166,7 @@ public class E2R2BienDongBaoCaoTest {
             if (tmpExcel.exists()) {
                 tmpExcel.delete();
             }
-            cleanup(hoKhauId, chuHoId, conId);
+            cleanup(hoKhauId, chuHoId, conId, tamTruMoiId, maxAuditLogIdBefore);
         }
 
         System.out.println("=== KẾT QUẢ E2 R2 TEST: " + pass + "/" + total + " [PASS] ===");
@@ -140,7 +183,17 @@ public class E2R2BienDongBaoCaoTest {
         SessionManager.setCurrentUser(u);
     }
 
-    private static void cleanup(Integer hoKhauId, Integer nk1, Integer nk2) {
+    private static int getMaxAuditLogId() {
+        try (Connection conn = MysqlConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement("SELECT COALESCE(MAX(id), 0) FROM audit_log");
+             ResultSet rs = ps.executeQuery()) {
+            return rs.next() ? rs.getInt(1) : 0;
+        } catch (SQLException e) {
+            return 0;
+        }
+    }
+
+    private static void cleanup(Integer hoKhauId, Integer nk1, Integer nk2, Integer nk3, int maxAuditLogIdBefore) {
         try (Connection conn = MysqlConnection.getConnection()) {
             conn.setAutoCommit(false);
             if (hoKhauId != null) {
@@ -148,7 +201,9 @@ public class E2R2BienDongBaoCaoTest {
                 exec(conn, "DELETE FROM bien_dong_nhan_khau WHERE ho_khau_id = ?", hoKhauId);
                 if (nk1 != null) exec(conn, "DELETE FROM audit_log WHERE doi_tuong = 'nhan_khau' AND doi_tuong_id = ?", nk1);
                 if (nk2 != null) exec(conn, "DELETE FROM audit_log WHERE doi_tuong = 'nhan_khau' AND doi_tuong_id = ?", nk2);
+                if (nk3 != null) exec(conn, "DELETE FROM audit_log WHERE doi_tuong = 'nhan_khau' AND doi_tuong_id = ?", nk3);
                 exec(conn, "DELETE FROM audit_log WHERE doi_tuong = 'ho_khau' AND doi_tuong_id = ?", hoKhauId);
+                exec(conn, "DELETE FROM audit_log WHERE doi_tuong = 'bao_cao_nhan_khau' AND id > ?", maxAuditLogIdBefore);
                 exec(conn, "DELETE FROM nhan_khau WHERE ho_khau_id = ?", hoKhauId);
                 exec(conn, "DELETE FROM ho_khau WHERE id = ?", hoKhauId);
             }

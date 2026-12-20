@@ -424,6 +424,9 @@ public class NhanKhauService {
     public List<BienDongView> getBienDongHistory(Integer hoKhauId, String loaiBienDong,
                                                  LocalDate tuNgay, LocalDate denNgay) {
         requireBqtRole();
+        if (tuNgay != null && denNgay != null && denNgay.isBefore(tuNgay)) {
+            throw new IllegalArgumentException("Khoảng ngày không hợp lệ (Đến ngày phải lớn hơn hoặc bằng Từ ngày).");
+        }
         StringBuilder sql = new StringBuilder(
                 "SELECT bd.id, bd.nhan_khau_id, bd.ho_khau_id, hk.ma_can_ho, nk.ho_ten, "
               + "bd.loai_bien_dong, bd.tu_ngay, bd.den_ngay, bd.noi_den_di, bd.ly_do, "
@@ -499,6 +502,11 @@ public class NhanKhauService {
         validateBienDong(bd);
         int userId = SessionManager.getCurrentUserId();
         String loai = bd.getLoaiBienDong().trim().toUpperCase();
+        if ("SINH_MOI".equals(loai) || "CHUYEN_DEN".equals(loai)) {
+            throw new IllegalArgumentException(
+                    "Biến động " + formatLoaiBienDong(loai) + " áp dụng cho nhân khẩu mới. Vui lòng dùng recordBienDongNhanKhauMoi(...)."
+            );
+        }
         String newTrangThai = mapLoaiBienDongToTrangThai(loai);
 
         Connection conn = null;
@@ -509,6 +517,10 @@ public class NhanKhauService {
             NhanKhau before = findById(conn, bd.getNhanKhauId());
             if (before == null) {
                 throw new IllegalArgumentException("Không tìm thấy nhân khẩu ID = " + bd.getNhanKhauId());
+            }
+            ensureHoKhauActive(conn, before.getHoKhauId());
+            if ("KHONG_CON_CU_TRU".equals(newTrangThai) && !before.isDangCuTru()) {
+                throw new IllegalStateException("Nhân khẩu này đã ở trạng thái KHÔNG CÒN CƯ TRÚ, không thể ghi nhận " + formatLoaiBienDong(loai) + " lần nữa.");
             }
 
             // Nếu là biến động làm rời khỏi hộ mà người này là Chủ hộ
@@ -685,7 +697,7 @@ public class NhanKhauService {
                 syncTenChuHo(conn, nk.getHoKhauId(), nk.getHoTen().trim());
                 auditLogService.log(
                     conn, userId, AuditLogService.ACTION_UPDATE, "ho_khau", nk.getHoKhauId(),
-                        null, "{\"ten_chu_ho\":\"" + escapeJson(nk.getHoTen().trim()) + "\"}",
+                    null, "{\"ten_chu_ho\":\"" + escapeJson(nk.getHoTen().trim()) + "\"}",
                     "Đồng bộ tên chủ hộ khi thêm nhân khẩu Chủ hộ qua UC06"
                 );
             }
@@ -750,7 +762,18 @@ public class NhanKhauService {
      *                        hoặc 1 mã cụ thể (THUONG_TRU, TAM_TRU, TAM_VANG, KHONG_CON_CU_TRU).
      */
     public BaoCaoNhanKhauSummary getBaoCaoNhanKhau(String trangThaiFilter) {
+        return getBaoCaoNhanKhau(trangThaiFilter, null, null);
+    }
+
+    /**
+     * Tổng hợp số liệu & danh sách chi tiết báo cáo nhân khẩu (UC07) kèm lọc khoảng ngày [tuNgay, denNgay]
+     * (khi nhập khoảng ngày, lọc các nhân khẩu có biến động cư trú phát sinh trong khoảng ngày đó).
+     */
+    public BaoCaoNhanKhauSummary getBaoCaoNhanKhau(String trangThaiFilter, LocalDate tuNgay, LocalDate denNgay) {
         requireBqtRole();
+        if (tuNgay != null && denNgay != null && denNgay.isBefore(tuNgay)) {
+            throw new IllegalArgumentException("Khoảng ngày không hợp lệ (Đến ngày phải lớn hơn hoặc bằng Từ ngày).");
+        }
 
         int tongHoDangO = 0;
         int tongThuongTru = 0;
@@ -801,12 +824,28 @@ public class NhanKhauService {
                 sql.append(" AND nk.trang_thai = ?");
                 boundParam = filter;
             }
+            List<Object> params = new ArrayList<>();
+            if (boundParam != null) {
+                params.add(boundParam);
+            }
+            if (tuNgay != null || denNgay != null) {
+                sql.append(" AND EXISTS (SELECT 1 FROM bien_dong_nhan_khau bd WHERE bd.nhan_khau_id = nk.id");
+                if (tuNgay != null) {
+                    sql.append(" AND bd.tu_ngay >= ?");
+                    params.add(Date.valueOf(tuNgay));
+                }
+                if (denNgay != null) {
+                    sql.append(" AND bd.tu_ngay <= ?");
+                    params.add(Date.valueOf(denNgay));
+                }
+                sql.append(")");
+            }
             sql.append(" ORDER BY hk.ma_can_ho ASC, "
                      + "CASE WHEN nk.quan_he_chu_ho = 'Chủ hộ' THEN 0 ELSE 1 END, nk.ho_ten ASC");
 
             try (PreparedStatement ps = conn.prepareStatement(sql.toString())) {
-                if (boundParam != null) {
-                    ps.setString(1, boundParam);
+                for (int i = 0; i < params.size(); i++) {
+                    ps.setObject(i + 1, params.get(i));
                 }
                 try (ResultSet rs = ps.executeQuery()) {
                     while (rs.next()) {
@@ -838,14 +877,29 @@ public class NhanKhauService {
      * Không khai báo throws IOException theo quy tắc Pha 4.
      */
     public boolean exportBaoCaoNhanKhau(String trangThaiFilter, File outputFile) {
+        return exportBaoCaoNhanKhau(trangThaiFilter, null, null, outputFile);
+    }
+
+    public boolean exportBaoCaoNhanKhau(String trangThaiFilter, LocalDate tuNgay, LocalDate denNgay, File outputFile) {
         requireBqtRole();
         if (outputFile == null) {
             return false;
         }
 
-        BaoCaoNhanKhauSummary summary = getBaoCaoNhanKhau(trangThaiFilter);
+        BaoCaoNhanKhauSummary summary = getBaoCaoNhanKhau(trangThaiFilter, tuNgay, denNgay);
+        if (summary.getDanhSachChiTiet().isEmpty()) {
+            throw new IllegalStateException("Không có dữ liệu phù hợp bộ lọc để xuất báo cáo Excel.");
+        }
         String filterLabel = formatFilterLabel(trangThaiFilter);
+        String dateRangeLabel = "";
+        if (tuNgay != null || denNgay != null) {
+            dateRangeLabel = " | Biến động: "
+                    + (tuNgay != null ? tuNgay.format(DATE_FMT) : "...")
+                    + " → "
+                    + (denNgay != null ? denNgay.format(DATE_FMT) : "...");
+        }
         String title = "BÁO CÁO NHÂN KHẨU CHUNG CƯ BLUEMOON — " + filterLabel.toUpperCase()
+                     + dateRangeLabel
                      + " (Ngày xuất: " + LocalDate.now().format(DATE_FMT) + ")";
 
         List<String> headers = Arrays.asList(

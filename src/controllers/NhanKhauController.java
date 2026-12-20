@@ -555,6 +555,7 @@ public class NhanKhauController {
     public void onXemTruocBaoCao() {
         if (!hasPermission()) return;
         if (!validateBaoCaoDateRange()) return;
+        loadBienDongHistory();
         loadBaoCaoPreview();
         if (tabPaneBienDongBaoCao != null && tabBaoCaoNhanKhau != null) {
             tabPaneBienDongBaoCao.getSelectionModel().select(tabBaoCaoNhanKhau);
@@ -568,6 +569,15 @@ public class NhanKhauController {
 
         String filter = (cbLoaiBaoCao != null && cbLoaiBaoCao.getValue() != null)
                 ? cbLoaiBaoCao.getValue() : "DANG_CU_TRU";
+        LocalDate tuNgay = (dpBaoCaoTuNgay != null) ? dpBaoCaoTuNgay.getValue() : null;
+        LocalDate denNgay = (dpBaoCaoDenNgay != null) ? dpBaoCaoDenNgay.getValue() : null;
+
+        BaoCaoNhanKhauSummary preview = nhanKhauService.getBaoCaoNhanKhau(filter, tuNgay, denNgay);
+        if (preview.getDanhSachChiTiet().isEmpty()) {
+            showAlert(Alert.AlertType.WARNING, "Không có dữ liệu",
+                    "Danh sách báo cáo đang rỗng theo bộ lọc hiện tại. Vui lòng đổi bộ lọc trước khi xuất Excel.");
+            return;
+        }
 
         FileChooser chooser = new FileChooser();
         chooser.setTitle("Lưu Báo cáo Nhân khẩu (.xlsx)");
@@ -585,7 +595,7 @@ public class NhanKhauController {
         }
 
         try {
-            boolean ok = nhanKhauService.exportBaoCaoNhanKhau(filter, output);
+            boolean ok = nhanKhauService.exportBaoCaoNhanKhau(filter, tuNgay, denNgay, output);
             if (ok) {
                 showAlert(Alert.AlertType.INFORMATION, "Xuất Excel thành công",
                         "Đã xuất báo cáo nhân khẩu tới:\n" + output.getAbsolutePath());
@@ -642,12 +652,14 @@ public class NhanKhauController {
             scrollPane.setFitToWidth(true);
             scrollPane.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
             scrollPane.setVbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
+            scrollPane.setPrefWidth(620);
             scrollPane.setMaxHeight(640);
             scrollPane.setStyle("-fx-background-color: transparent; -fx-background: transparent;");
 
             Stage dialogStage = new Stage();
             dialogStage.setTitle("Ghi nhận Biến động Nhân khẩu (UC06)");
             dialogStage.initModality(Modality.APPLICATION_MODAL);
+            dialogStage.setMinWidth(620);
             if (btnOpenBienDongDialog != null && btnOpenBienDongDialog.getScene() != null) {
                 dialogStage.initOwner(btnOpenBienDongDialog.getScene().getWindow());
             }
@@ -656,11 +668,13 @@ public class NhanKhauController {
 
             // Thiết lập dữ liệu ComboBox
             cbLoai.setItems(FXCollections.observableArrayList(
-                    "SINH_MOI", "CHUYEN_DEN", "CHUYEN_DI", "QUA_DOI", "TAM_TRU", "TAM_VANG"
+                    "SINH_MOI", "CHUYEN_DEN", "TAM_TRU_MOI", "TAM_TRU", "TAM_VANG", "CHUYEN_DI", "QUA_DOI"
             ));
             cbLoai.setConverter(new StringConverter<>() {
                 @Override
                 public String toString(String code) {
+                    if ("TAM_TRU_MOI".equals(code)) return "Tạm trú (Người mới)";
+                    if ("TAM_TRU".equals(code)) return "Tạm trú (Nhân khẩu đã có)";
                     return NhanKhauService.formatLoaiBienDong(code);
                 }
 
@@ -704,13 +718,14 @@ public class NhanKhauController {
             cbGtMoi.getSelectionModel().select("NAM");
             cbQhMoi.setItems(FXCollections.observableArrayList("Con", "Vợ/Chồng", "Bố/Mẹ", "Anh/Chị/Em", "Thành viên", "Tạm trú", "Chủ hộ", "Khác"));
             cbQhMoi.getSelectionModel().select("Thành viên");
+            cbQhMoi.getEditor().setText("Thành viên");
             dpTu.setValue(LocalDate.now());
             dpNsMoi.setValue(LocalDate.now());
 
             // Helper cập nhật ẩn/hiện khối nhập + gọi sizeToScene()
             Runnable refreshDialogSections = () -> {
                 String loai = cbLoai.getValue();
-                boolean isAddNewMode = "SINH_MOI".equals(loai) || "CHUYEN_DEN".equals(loai);
+                boolean isAddNewMode = "SINH_MOI".equals(loai) || "CHUYEN_DEN".equals(loai) || "TAM_TRU_MOI".equals(loai);
                 boolean isLeaveMode = "CHUYEN_DI".equals(loai) || "QUA_DOI".equals(loai);
 
                 setVisibleManaged(vboxNkMoi, isAddNewMode);
@@ -773,7 +788,13 @@ public class NhanKhauController {
                     bd.setNoiDenDi(txtNoiDenDi.getText());
                     bd.setLyDo(txtGhiChu.getText());
 
-                    if ("SINH_MOI".equals(loai) || "CHUYEN_DEN".equals(loai)) {
+                    if ("SINH_MOI".equals(loai) || "CHUYEN_DEN".equals(loai) || "TAM_TRU_MOI".equals(loai)) {
+                        String effectiveLoai = "TAM_TRU_MOI".equals(loai) ? "TAM_TRU" : loai;
+                        bd.setLoaiBienDong(effectiveLoai);
+
+                        String qhEditor = cbQhMoi.getEditor().getText();
+                        String quanHe = (qhEditor != null && !qhEditor.isBlank()) ? qhEditor.trim() : cbQhMoi.getValue();
+
                         NhanKhau nkMoi = new NhanKhau();
                         nkMoi.setHoKhauId(ho.getId());
                         nkMoi.setHoTen(txtTenMoi.getText());
@@ -781,7 +802,7 @@ public class NhanKhauController {
                         nkMoi.setGioiTinh(cbGtMoi.getValue());
                         String cccd = txtCccdMoi.getText() != null ? txtCccdMoi.getText().trim() : "";
                         nkMoi.setCccd(cccd.isEmpty() ? null : cccd);
-                        nkMoi.setQuanHeChuHo(cbQhMoi.getEditor().getText());
+                        nkMoi.setQuanHeChuHo(quanHe);
                         nkMoi.setNgheNghiep(txtNnMoi.getText());
                         nhanKhauService.recordBienDongNhanKhauMoi(nkMoi, bd);
                     } else {
@@ -842,7 +863,9 @@ public class NhanKhauController {
         try {
             String filter = (cbLoaiBaoCao != null && cbLoaiBaoCao.getValue() != null)
                     ? cbLoaiBaoCao.getValue() : "DANG_CU_TRU";
-            BaoCaoNhanKhauSummary summary = nhanKhauService.getBaoCaoNhanKhau(filter);
+            LocalDate tu = (dpBaoCaoTuNgay != null) ? dpBaoCaoTuNgay.getValue() : null;
+            LocalDate den = (dpBaoCaoDenNgay != null) ? dpBaoCaoDenNgay.getValue() : null;
+            BaoCaoNhanKhauSummary summary = nhanKhauService.getBaoCaoNhanKhau(filter, tu, den);
             if (tblBaoCaoNhanKhau != null) {
                 baoCaoList.setAll(summary.getDanhSachChiTiet());
             }
