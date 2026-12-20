@@ -10,28 +10,46 @@ import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.Parent;
+import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.control.ProgressBar;
 import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.stage.FileChooser;
+import javafx.stage.Stage;
+import models.KyThu;
+import models.ThongKeDong;
 import models.User;
 import services.AuthService;
+import services.ThongKeService;
+import services.ThongKeService.BienLaiTraCuuRow;
+import services.ThongKeService.DashboardSummary;
+import services.ThongKeService.ThongKeTongHop;
 import utils.SessionManager;
 
+import java.io.File;
 import java.io.IOException;
+import java.math.BigDecimal;
 import java.net.URL;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
+import java.util.stream.Collectors;
 
 public class MainLayoutController {
 
+    private static final DateTimeFormatter DATE_FMT = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+
     private final AuthService authService = new AuthService();
+    private final ThongKeService thongKeService = new ThongKeService();
 
     @FXML private Button btnNavDashboard;
     @FXML private Label lblGroupDanCu;
@@ -133,14 +151,6 @@ public class MainLayoutController {
                 "Theo dõi công nợ",
                 "Danh sách các hộ chưa nộp hoặc nộp thiếu phí bắt buộc"
         });
-        modulePages.put(btnNavTraCuu, new String[]{
-                "Tra cứu đa tiêu chí",
-                "Tìm kiếm nhanh hộ gia đình, nhân khẩu và biên lai thu phí"
-        });
-        modulePages.put(btnNavThongKe, new String[]{
-                "Thống kê tình hình thu phí",
-                "Tổng hợp doanh thu, tỷ lệ hoàn thành theo từng khoản thu và xuất Excel"
-        });
         modulePages.put(btnNavAdmin, new String[]{
                 "Quản trị tài khoản & Nhật ký hệ thống",
                 "Phê duyệt tài khoản mới, phân quyền vai trò và theo dõi nhật ký thao tác"
@@ -181,6 +191,12 @@ public class MainLayoutController {
             btnNavKyThu.setOnAction(e -> openBillingView(btnNavKyThu, "Lập kỳ thu hàng tháng",
                     "Lập kỳ, xem phiếu thu và xuất thông báo thu", "KyThuView.fxml"));
         }
+        if (btnNavTraCuu != null) {
+            btnNavTraCuu.setOnAction(e -> openTraCuu());
+        }
+        if (btnNavThongKe != null) {
+            btnNavThongKe.setOnAction(e -> openThongKe());
+        }
     }
 
     private void openBillingView(Button button, String title, String subtitle, String fileName) {
@@ -200,14 +216,18 @@ public class MainLayoutController {
 
     private void openDashboard() {
         setActiveNav(btnNavDashboard);
-        setHeader(
-                "Trang chủ tổng quan — Chung cư BlueMoon",
-                "Tổng hợp tình hình dân cư, tiến độ thu phí Kỳ 11/2026 và các đầu việc cần xử lý"
-        );
         FXMLLoader loader = createLoader("/views/thongke/DashboardView.fxml");
         try {
             Parent root = loader.load();
-            wireDashboardTemporaryPreview(loader.getNamespace());
+            DashboardSummary summary = thongKeService.getDashboardSummary();
+            String kyText = summary.getKyMoiNhat() != null
+                    ? String.format("Kỳ %02d/%d", summary.getKyMoiNhat().getThang(), summary.getKyMoiNhat().getNam())
+                    : "Chưa có kỳ thu";
+            setHeader(
+                    "Trang chủ tổng quan — Chung cư BlueMoon",
+                    "Tổng hợp tình hình dân cư, tiến độ thu phí " + kyText + " và các đầu việc cần xử lý"
+            );
+            wireDashboardData(loader.getNamespace(), summary);
             setContent(root);
         } catch (IOException e) {
             throw new RuntimeException("Lỗi nạp DashboardView.fxml: " + e.getMessage(), e);
@@ -232,7 +252,6 @@ public class MainLayoutController {
             throw new RuntimeException("Lỗi nạp ProfileView.fxml: " + e.getMessage(), e);
         }
     }
-
 
     private boolean canAccessE2() {
         return SessionManager.hasRole(AuthService.ROLE_TRUONG_BQT)
@@ -293,9 +312,126 @@ public class MainLayoutController {
         }
     }
 
+    private void openTraCuu() {
+        setActiveNav(btnNavTraCuu);
+        setHeader(
+                "Tra cứu đa tiêu chí",
+                "Tìm kiếm nhanh hộ gia đình, nhân khẩu và biên lai thu phí (NFR-005 ≤ 2s)"
+        );
+        FXMLLoader loader = createLoader("/views/thongke/TraCuuView.fxml");
+        try {
+            Parent root = loader.load();
+            setContent(root);
+        } catch (IOException e) {
+            throw new RuntimeException("Lỗi nạp TraCuuView.fxml: " + e.getMessage(), e);
+        }
+    }
+
+    private void openThongKe() {
+        setActiveNav(btnNavThongKe);
+        setHeader(
+                "Thống kê tình hình thu phí",
+                "Tổng hợp doanh thu hợp lệ, tỷ lệ hoàn thành theo từng khoản thu và xuất Excel"
+        );
+        FXMLLoader loader = createLoader("/views/thongke/ThongKeView.fxml");
+        try {
+            Parent root = loader.load();
+            setContent(root);
+        } catch (IOException e) {
+            throw new RuntimeException("Lỗi nạp ThongKeView.fxml: " + e.getMessage(), e);
+        }
+    }
+
     @SuppressWarnings("unchecked")
-    private void wireDashboardTemporaryPreview(Map<String, Object> ns) {
-        // Giữ dữ liệu hiển thị tạm cho đến khi GĐ 2 gắn ThongKeController & ThongKeService
+    private void wireDashboardData(Map<String, Object> ns, DashboardSummary summary) {
+        KyThu ky = summary.getKyMoiNhat();
+        ThongKeTongHop tk = summary.getThongKeKyMoiNhat();
+
+        // Cập nhật sidebar meta
+        if (lblSidebarKyThu != null) {
+            lblSidebarKyThu.setText(ky != null ? String.format("%02d/%d", ky.getThang(), ky.getNam()) : "--/----");
+        }
+        if (lblSidebarQuyMo != null) {
+            lblSidebarQuyMo.setText(summary.getSoHoDangO() + " hộ • " + summary.getTongNhanKhauCuTru() + " NK");
+        }
+
+        // 4 thẻ KPI
+        setLabelText(ns, "lblTongHo", summary.getSoHoDangO() + " hộ");
+        String ngungSub = summary.getSoHoNgungSuDung() > 0
+                ? ("+" + summary.getSoHoNgungSuDung() + " hộ cũ ngừng sử dụng ("
+                   + String.join(", ", summary.getDsCanHoNgungSuDung()) + ")")
+                : "Không có hộ ngừng sử dụng";
+        setLabelText(ns, "lblTongHoSub", ngungSub);
+
+        setLabelText(ns, "lblTongNhanKhau", summary.getTongNhanKhauCuTru() + " người");
+        setLabelText(ns, "lblTongNhanKhauSub",
+                summary.getSoThuongTru() + " Thường trú • "
+                + summary.getSoTamTru() + " Tạm trú • "
+                + summary.getSoTamVang() + " Tạm vắng");
+
+        setLabelText(ns, "lblDaThuKy", ThongKeService.formatMoney(tk.getTongDaThuBatBuoc()) + " VNĐ");
+        setLabelText(ns, "lblDaThuKySub",
+                "Đạt " + ThongKeService.formatPercent(tk.getTyLeBatBuoc()) + " tổng phải thu bắt buộc");
+
+        List<String> chuaHt = summary.getDsCanHoChuaHoanThanh();
+        setLabelText(ns, "lblHoChuaHoanThanh", chuaHt.size() + " hộ");
+        String hanText = (ky != null && ky.getHanNop() != null)
+                ? (" (Hạn " + ky.getHanNop().format(DateTimeFormatter.ofPattern("dd/MM")) + ")")
+                : "";
+        setLabelText(ns, "lblHoChuaHoanThanhSub",
+                "Còn thiếu: " + ThongKeService.formatMoney(tk.getTongConThieuBatBuoc()) + " VNĐ" + hanText);
+
+        // Tiến độ các khoản thu chính
+        if (ky != null) {
+            setLabelText(ns, "lblProgressHeader",
+                    String.format("Tình hình thu phí Kỳ Tháng %02d/%d", ky.getThang(), ky.getNam()));
+        }
+
+        List<ThongKeDong> bbRows = tk.getDanhSachDong().stream()
+                .filter(d -> !d.isTuNguyen())
+                .collect(Collectors.toList());
+        if (bbRows.size() >= 1) {
+            bindMandatoryProgress(ns, "lblPhiDichVu", "pbPhiDichVu", bbRows.get(0));
+        }
+        if (bbRows.size() >= 2) {
+            bindMandatoryProgress(ns, "lblPhiQuanLy", "pbPhiQuanLy", bbRows.get(1));
+        }
+
+        BigDecimal tongTN = tk.getTongDaThuTuNguyen();
+        int soHoTN = tk.getSoHoThamGiaTuNguyen();
+        setLabelText(ns, "lblQuyTuNguyen",
+                ThongKeService.formatMoney(tongTN) + " VNĐ (" + soHoTN + " hộ tham gia)");
+        ProgressBar pbTN = (ProgressBar) ns.get("pbQuyTuNguyen");
+        if (pbTN != null) {
+            double ratioTN = summary.getSoHoDangO() > 0
+                    ? Math.min(1.0, (double) soHoTN / summary.getSoHoDangO()) : 0.0;
+            pbTN.setProgress(ratioTN);
+        }
+
+        // Cảnh báo Action Center
+        Label lblAlertChoDuyet = (Label) ns.get("lblAlertChoDuyet");
+        if (lblAlertChoDuyet != null) {
+            List<String> pending = summary.getDsTaiKhoanChoDuyet();
+            if (pending.isEmpty()) {
+                lblAlertChoDuyet.setText("Không có tài khoản đang chờ phê duyệt");
+            } else {
+                lblAlertChoDuyet.setText(pending.size() + " tài khoản đang chờ phê duyệt — "
+                        + String.join(", ", pending));
+            }
+        }
+
+        Label lblAlertChuaDong = (Label) ns.get("lblAlertChuaDong");
+        if (lblAlertChuaDong != null) {
+            String kyLabel = ky != null ? String.format("kỳ %02d/%d", ky.getThang(), ky.getNam()) : "kỳ hiện hành";
+            if (chuaHt.isEmpty()) {
+                lblAlertChuaDong.setText("Tất cả hộ đã hoàn thành nghĩa vụ phí " + kyLabel);
+            } else {
+                lblAlertChuaDong.setText(chuaHt.size() + " hộ chưa hoàn thành phí " + kyLabel
+                        + " — " + String.join(", ", chuaHt));
+            }
+        }
+
+        // Bảng 5 giao dịch gần đây từ DB thật
         TableView<TransactionRow> table = (TableView<TransactionRow>) ns.get("tblGiaoDichGanDay");
         if (table != null) {
             List<TableColumn<TransactionRow, ?>> cols = table.getColumns();
@@ -315,24 +451,32 @@ public class MainLayoutController {
 
                 TableColumn<TransactionRow, String> colTrangThai = (TableColumn<TransactionRow, String>) cols.get(7);
                 colTrangThai.setCellValueFactory(c -> c.getValue().trangThai);
-                colTrangThai.setCellFactory(col -> createBadgeCell(val -> "badge-success"));
+                colTrangThai.setCellFactory(col -> createBadgeCell(val ->
+                        val.contains("Hợp lệ") ? "badge-success" : "badge-danger"));
             }
 
-            ObservableList<TransactionRow> sampleRows = FXCollections.observableArrayList(
-                    new TransactionRow("BL-202611-0020", "P1408", "Vũ Thị Lan Hương", "Quỹ Vì người nghèo 2026", "Chuyển khoản", "20/11/2026", "300.000", "• Hợp lệ"),
-                    new TransactionRow("BL-202611-0017", "P2006", "Đỗ Thị Mai", "Phí dịch vụ chung cư", "Tiền mặt", "19/11/2026", "150.000", "• Hợp lệ"),
-                    new TransactionRow("BL-202611-0016", "P1804", "Bùi Đức Long", "Phí quản lý chung cư", "Chuyển khoản", "18/11/2026", "200.000", "• Hợp lệ"),
-                    new TransactionRow("BL-202611-0015", "P1804", "Bùi Đức Long", "Phí dịch vụ chung cư", "Chuyển khoản", "18/11/2026", "400.000", "• Hợp lệ"),
-                    new TransactionRow("BL-202611-0019", "P0805", "Lê Minh Cường", "Quỹ Vì người nghèo 2026", "Chuyển khoản", "18/11/2026", "500.000", "• Hợp lệ")
-            );
-            table.setItems(sampleRows);
+            ObservableList<TransactionRow> liveRows = FXCollections.observableArrayList();
+            for (BienLaiTraCuuRow r : summary.getGiaoDichGanDay()) {
+                liveRows.add(new TransactionRow(
+                        r.getMaBienLai(),
+                        r.getMaCanHo(),
+                        r.getNguoiNop(),
+                        r.getTenKhoanThu(),
+                        ThongKeService.formatHinhThuc(r.getHinhThuc()),
+                        r.getNgayNop() != null ? r.getNgayNop().format(DATE_FMT) : "",
+                        ThongKeService.formatMoney(r.getSoTienNop()),
+                        "HOP_LE".equalsIgnoreCase(r.getTrangThai()) ? "• Hợp lệ" : "• Đã hủy"
+                ));
+            }
+            table.setItems(liveRows);
         }
 
+        // Phân quyền & gắn sự kiện 5 nút thao tác nhanh
         Button btnQuickThuPhi = (Button) ns.get("btnQuickThuPhi");
         Button btnQuickDuyet = (Button) ns.get("btnQuickDuyetTaiKhoan");
         Button btnQuickCongNo = (Button) ns.get("btnQuickCongNo");
         Button btnQuickTraCuu = (Button) ns.get("btnQuickTraCuu");
-        Label lblAlertChoDuyet = (Label) ns.get("lblAlertChoDuyet");
+        Button btnQuickExport = (Button) ns.get("btnQuickExport");
 
         if (!SessionManager.hasRole(AuthService.ROLE_TRUONG_BQT)) {
             hideNode(btnQuickDuyet);
@@ -348,8 +492,70 @@ public class MainLayoutController {
         if (btnQuickDuyet != null && btnNavAdmin != null && btnNavAdmin.isVisible()) {
             btnQuickDuyet.setOnAction(e -> btnNavAdmin.fire());
         }
-        if (btnQuickCongNo != null && btnNavCongNo != null) btnQuickCongNo.setOnAction(e -> btnNavCongNo.fire());
-        if (btnQuickTraCuu != null && btnNavTraCuu != null) btnQuickTraCuu.setOnAction(e -> btnNavTraCuu.fire());
+        if (btnQuickCongNo != null && btnNavCongNo != null) {
+            btnQuickCongNo.setOnAction(e -> btnNavCongNo.fire());
+        }
+        if (btnQuickTraCuu != null && btnNavTraCuu != null) {
+            btnQuickTraCuu.setOnAction(e -> btnNavTraCuu.fire());
+        }
+        if (btnQuickExport != null) {
+            btnQuickExport.setOnAction(e -> exportDashboardQuickExcel(summary, btnQuickExport));
+        }
+    }
+
+    private void bindMandatoryProgress(Map<String, Object> ns, String labelId, String barId, ThongKeDong row) {
+        setLabelText(ns, labelId,
+                ThongKeService.formatMoney(row.getTongDaThu()) + " / "
+                + ThongKeService.formatMoney(row.getTongPhaiThu()) + " VNĐ ("
+                + ThongKeService.formatPercent(row.getTyLeHoanThanh()) + ")");
+        ProgressBar pb = (ProgressBar) ns.get(barId);
+        if (pb != null) {
+            pb.setProgress(Math.max(0.0, Math.min(1.0, row.getTyLeHoanThanh() / 100.0)));
+        }
+    }
+
+    private void exportDashboardQuickExcel(DashboardSummary summary, Button anchor) {
+        ThongKeTongHop tk = summary.getThongKeKyMoiNhat();
+        if (tk == null || tk.getDanhSachDong().isEmpty()) {
+            showAlert(Alert.AlertType.WARNING, "Không có dữ liệu", "Chưa có dữ liệu kỳ thu để xuất Excel.");
+            return;
+        }
+        KyThu ky = summary.getKyMoiNhat();
+        String kyLabel = ky != null ? String.format("Kỳ %02d/%d", ky.getThang(), ky.getNam()) : "Tất cả kỳ";
+        String kyFile = ky != null ? String.format("%02d_%d", ky.getThang(), ky.getNam()) : "TatCaKy";
+
+        FileChooser chooser = new FileChooser();
+        chooser.setTitle("Xuất báo cáo tổng hợp thu phí (.xlsx)");
+        chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("Excel Workbook (*.xlsx)", "*.xlsx"));
+        chooser.setInitialFileName("ThongKe_BlueMoon_" + kyFile + "_" + LocalDate.now() + ".xlsx");
+
+        Stage owner = (anchor != null && anchor.getScene() != null)
+                ? (Stage) anchor.getScene().getWindow() : null;
+        File out = chooser.showSaveDialog(owner);
+        if (out == null) return;
+        if (!out.getName().toLowerCase().endsWith(".xlsx")) {
+            out = new File(out.getParentFile(), out.getName() + ".xlsx");
+        }
+
+        try {
+            boolean ok = thongKeService.exportThongKe(tk, kyLabel, null, null, out);
+            if (ok) {
+                showAlert(Alert.AlertType.INFORMATION, "Xuất Excel thành công",
+                        "Đã xuất báo cáo thống kê tới:\n" + out.getAbsolutePath());
+            } else {
+                showAlert(Alert.AlertType.ERROR, "Xuất Excel thất bại",
+                        "Không thể ghi tệp Excel. Kiểm tra tệp có đang mở không.");
+            }
+        } catch (Exception ex) {
+            showAlert(Alert.AlertType.ERROR, "Lỗi xuất Excel", ex.getMessage());
+        }
+    }
+
+    private void setLabelText(Map<String, Object> ns, String fxId, String text) {
+        Label lbl = (Label) ns.get(fxId);
+        if (lbl != null) {
+            lbl.setText(text);
+        }
     }
 
     private FXMLLoader createLoader(String resourcePath) {
@@ -384,6 +590,14 @@ public class MainLayoutController {
             node.setVisible(false);
             node.setManaged(false);
         }
+    }
+
+    private void showAlert(Alert.AlertType type, String title, String content) {
+        Alert alert = new Alert(type);
+        alert.setTitle(title);
+        alert.setHeaderText(null);
+        alert.setContentText(content);
+        alert.showAndWait();
     }
 
     private VBox createModulePlaceholder(String title, String subtitle) {
