@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.DatePicker?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TextArea?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.RowConstraints?>
+<?import javafx.scene.layout.VBox?>
+
+<!--
+  SC07 / UC06 - Hộp thoại Ghi nhận Biến động Nhân khẩu
+  Hỗ trợ: Sinh mới, Chuyển đến, Chuyển đi, Qua đời, Tạm trú, Tạm vắng.
+  QUY TẮC BẮT BUỘC: Nếu Chủ hộ chuyển đi hoặc qua đời, hiện vùng chọn Chủ hộ thay thế (vboxChuHoThayThe).
+-->
+<VBox maxWidth="620.0" minWidth="480.0" prefWidth="560.0" spacing="14.0"
+      styleClass="card" stylesheets="@../../application/application.css"
+      xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1">
+
+    <HBox alignment="CENTER_LEFT" spacing="10.0">
+        <VBox spacing="2.0" HBox.hgrow="ALWAYS">
+            <Label fx:id="lblDialogTitle" styleClass="h2-dark" text="Ghi nhận Biến động Nhân khẩu (UC06)"/>
+            <Label styleClass="caption" text="Tự động cập nhật trạng thái trên bảng nhan_khau và ghi Audit Log trong cùng Transaction"/>
+        </VBox>
+        <Label styleClass="badge-info" text="UC06"/>
+    </HBox>
+
+    <GridPane hgap="12.0" vgap="10.0">
+        <columnConstraints>
+            <ColumnConstraints hgrow="ALWAYS" percentWidth="50.0"/>
+            <ColumnConstraints hgrow="ALWAYS" percentWidth="50.0"/>
+        </columnConstraints>
+        <rowConstraints>
+            <RowConstraints vgrow="NEVER"/>
+            <RowConstraints vgrow="NEVER"/>
+            <RowConstraints vgrow="NEVER"/>
+        </rowConstraints>
+
+        <VBox spacing="5.0" GridPane.columnIndex="0" GridPane.rowIndex="0">
+            <Label styleClass="field-label" text="Loại biến động *"/>
+            <ComboBox fx:id="cbLoaiBienDong" maxWidth="Infinity" styleClass="form-input"/>
+        </VBox>
+
+        <VBox spacing="5.0" GridPane.columnIndex="1" GridPane.rowIndex="0">
+            <Label styleClass="field-label" text="Hộ gia đình *"/>
+            <ComboBox fx:id="cbHoKhauBienDong" maxWidth="Infinity" styleClass="form-input"/>
+        </VBox>
+
+        <VBox fx:id="vboxNhanKhauHienCo" spacing="5.0" GridPane.columnIndex="0" GridPane.columnSpan="2" GridPane.rowIndex="1">
+            <Label styleClass="field-label" text="Nhân khẩu liên quan (đã có trong hộ) *"/>
+            <ComboBox fx:id="cbNhanKhauBienDong" maxWidth="Infinity" promptText="Chọn nhân khẩu trong hộ..."
+                      styleClass="form-input"/>
+        </VBox>
+
+        <VBox spacing="5.0" GridPane.columnIndex="0" GridPane.rowIndex="2">
+            <Label styleClass="field-label" text="Từ ngày (Ngày hiệu lực) *"/>
+            <DatePicker fx:id="dpTuNgay" maxWidth="Infinity" promptText="dd/MM/yyyy" styleClass="form-input"/>
+        </VBox>
+
+        <VBox spacing="5.0" GridPane.columnIndex="1" GridPane.rowIndex="2">
+            <Label styleClass="field-label" text="Đến ngày (nếu có)"/>
+            <DatePicker fx:id="dpDenNgay" maxWidth="Infinity" promptText="Đến ngày ≥ Từ ngày" styleClass="form-input"/>
+        </VBox>
+    </GridPane>
+
+    <!-- Khối nhập thông tin Nhân khẩu mới (ẩn mặc định; hiện khi SINH_MOI / CHUYEN_DEN / TAM_TRU người ngoài) -->
+    <VBox fx:id="vboxNhanKhauMoi" managed="false" spacing="10.0"
+          style="-fx-background-color: #EFF6FF; -fx-border-color: #93C5FD; -fx-border-width: 1.5; -fx-border-radius: 10; -fx-background-radius: 10; -fx-padding: 12;"
+          visible="false">
+        <Label styleClass="field-label" text="Thông tin nhân khẩu mới (Sinh mới / Chuyển đến / Tạm trú người ngoài)"/>
+        <GridPane hgap="10.0" vgap="8.0">
+            <columnConstraints>
+                <ColumnConstraints hgrow="ALWAYS" percentWidth="50.0"/>
+                <ColumnConstraints hgrow="ALWAYS" percentWidth="50.0"/>
+            </columnConstraints>
+            <rowConstraints>
+                <RowConstraints vgrow="NEVER"/>
+                <RowConstraints vgrow="NEVER"/>
+                <RowConstraints vgrow="NEVER"/>
+            </rowConstraints>
+
+            <VBox spacing="4.0" GridPane.columnIndex="0" GridPane.rowIndex="0">
+                <Label styleClass="field-label" text="Họ và tên *"/>
+                <TextField fx:id="txtHoTenMoi" maxWidth="Infinity" promptText="Nhập họ và tên nhân khẩu mới" styleClass="form-input"/>
+            </VBox>
+
+            <VBox spacing="4.0" GridPane.columnIndex="1" GridPane.rowIndex="0">
+                <Label styleClass="field-label" text="Ngày sinh *"/>
+                <DatePicker fx:id="dpNgaySinhMoi" maxWidth="Infinity" promptText="dd/MM/yyyy" styleClass="form-input"/>
+            </VBox>
+
+            <VBox spacing="4.0" GridPane.columnIndex="0" GridPane.rowIndex="1">
+                <Label styleClass="field-label" text="Giới tính *"/>
+                <ComboBox fx:id="cbGioiTinhMoi" maxWidth="Infinity" styleClass="form-input"/>
+            </VBox>
+
+            <VBox spacing="4.0" GridPane.columnIndex="1" GridPane.rowIndex="1">
+                <Label styleClass="field-label" text="Số CCCD (12 số / NULL)"/>
+                <TextField fx:id="txtCccdMoi" maxWidth="Infinity" promptText="Trẻ nhỏ có thể để trống" styleClass="form-input"/>
+            </VBox>
+
+            <VBox spacing="4.0" GridPane.columnIndex="0" GridPane.rowIndex="2">
+                <Label styleClass="field-label" text="Quan hệ với chủ hộ *"/>
+                <ComboBox fx:id="cbQuanHeMoi" editable="true" maxWidth="Infinity" styleClass="form-input"/>
+            </VBox>
+
+            <VBox spacing="4.0" GridPane.columnIndex="1" GridPane.rowIndex="2">
+                <Label styleClass="field-label" text="Nghề nghiệp"/>
+                <TextField fx:id="txtNgheNghiepMoi" maxWidth="Infinity" promptText="Ví dụ: Học sinh, Sinh viên..." styleClass="form-input"/>
+            </VBox>
+        </GridPane>
+    </VBox>
+
+    <!-- Vùng bắt buộc chọn Chủ hộ thay thế khi Chủ hộ chuyển đi / qua đời -->
+    <VBox fx:id="vboxChuHoThayThe" managed="false" spacing="8.0"
+          style="-fx-background-color: #FFFBEB; -fx-border-color: #FDE68A; -fx-border-width: 1.5; -fx-border-radius: 10; -fx-background-radius: 10; -fx-padding: 12;"
+          visible="false">
+        <Label styleClass="field-label" text="Bắt buộc chỉ định Chủ hộ thay thế *"/>
+        <Label styleClass="caption" wrapText="true"
+               text="Nhân khẩu này đang là Chủ hộ. Khi chuyển đi hoặc qua đời, cần chọn thành viên khác làm Chủ hộ mới để đồng bộ ho_khau.ten_chu_ho."/>
+        <ComboBox fx:id="cbChuHoThayThe" maxWidth="Infinity" promptText="Chọn thành viên làm Chủ hộ mới..."
+                  styleClass="form-input"/>
+    </VBox>
+
+    <VBox spacing="5.0">
+        <Label styleClass="field-label" text="Nơi chuyển đến / chuyển đi"/>
+        <TextField fx:id="txtNoiDenDi" maxWidth="Infinity" promptText="Ví dụ: TP. Hải Phòng, Q. Cầu Giấy - HN..."
+                   styleClass="form-input"/>
+    </VBox>
+
+    <VBox spacing="5.0">
+        <Label styleClass="field-label" text="Lý do / Ghi chú"/>
+        <TextArea fx:id="txtGhiChu" prefRowCount="2" promptText="Nhập lý do biến động hoặc ghi chú chi tiết..."
+                  styleClass="form-input" wrapText="true"/>
+    </VBox>
+
+    <Label fx:id="lblFormError" managed="false" maxWidth="Infinity" styleClass="alert-danger" visible="false" wrapText="true"/>
+
+    <HBox alignment="CENTER_RIGHT" spacing="10.0">
+        <Region HBox.hgrow="ALWAYS"/>
+        <Button fx:id="btnCancelBienDong" styleClass="btn-outline" text="Hủy bỏ"/>
+        <Button fx:id="btnConfirmBienDong" styleClass="btn-primary" text="Xác nhận ghi nhận"/>
+    </HBox>
+</VBox>
