@@ -101,34 +101,30 @@ public class MainLayoutController {
     }
 
     private void applyRolePermissions() {
-     if (SessionManager.hasRole(AuthService.ROLE_TRUONG_BQT)) {
-         return;
-     }
-     // THANH_VIEN_BQT và THU_QUY đều bị chặn Quản trị & Nhật ký (UC15)
-     hideNode(btnNavAdmin);
+        if (SessionManager.hasRole(AuthService.ROLE_TRUONG_BQT)) {
+            return;
+        }
+        // THANH_VIEN_BQT và THU_QUY đều bị chặn Quản trị & Nhật ký (UC15)
+        hideNode(btnNavAdmin);
 
-     // THANH_VIEN_BQT bị chặn Thu phí & Biên lai (UC11)
-     if (SessionManager.hasRole(AuthService.ROLE_THANH_VIEN_BQT)) {
-         hideNode(btnNavThuPhi);
-     }
+        // THANH_VIEN_BQT bị chặn Thu phí & Biên lai (UC11)
+        if (SessionManager.hasRole(AuthService.ROLE_THANH_VIEN_BQT)) {
+            hideNode(btnNavThuPhi);
+        }
 
-     // THU_QUY bị chặn Cư dân & Căn hộ (UC04-UC07) và Khoản thu / Lập kỳ thu (UC08-UC10)
-     if (SessionManager.hasRole(AuthService.ROLE_THU_QUY)) {
-         hideNode(lblGroupDanCu);
-         hideNode(btnNavHoKhau);
-         hideNode(btnNavNhanKhau);
-         hideNode(btnNavBienDong);
-         hideNode(btnNavKhoanThu);
-         hideNode(btnNavKyThu);
-     }
- }
+        // THU_QUY bị chặn Cư dân & Căn hộ (UC04-UC07) và Khoản thu / Lập kỳ thu (UC08-UC10)
+        if (SessionManager.hasRole(AuthService.ROLE_THU_QUY)) {
+            hideNode(lblGroupDanCu);
+            hideNode(btnNavHoKhau);
+            hideNode(btnNavNhanKhau);
+            hideNode(btnNavBienDong);
+            hideNode(btnNavKhoanThu);
+            hideNode(btnNavKyThu);
+        }
+    }
 
     private void wireNavigation() {
         Map<Button, String[]> modulePages = new LinkedHashMap<>();
-        modulePages.put(btnNavBienDong, new String[]{
-                "Biến động Nhân khẩu & Báo cáo",
-                "Ghi nhận tạm trú, tạm vắng, chuyển đến, chuyển đi và xuất báo cáo Excel"
-        });
         modulePages.put(btnNavThuPhi, new String[]{
                 "Thu phí & Biên lai",
                 "Ghi nhận khoản nộp, in biên lai và quản lý hủy giao dịch sai"
@@ -173,6 +169,9 @@ public class MainLayoutController {
         }
         if (btnNavNhanKhau != null) {
             btnNavNhanKhau.setOnAction(e -> openNhanKhau());
+        }
+        if (btnNavBienDong != null) {
+            btnNavBienDong.setOnAction(e -> openBienDongBaoCao());
         }
         if (btnNavKhoanThu != null) {
             btnNavKhoanThu.setOnAction(e -> openBillingView(btnNavKhoanThu, "Danh mục Khoản thu",
@@ -273,6 +272,24 @@ public class MainLayoutController {
             setContent(root);
         } catch (IOException e) {
             throw new RuntimeException("Lỗi nạp NhanKhauView.fxml: " + e.getMessage(), e);
+        }
+    }
+
+    private void openBienDongBaoCao() {
+        if (!canAccessE2()) {
+            return;
+        }
+        setActiveNav(btnNavBienDong);
+        setHeader(
+                "Biến động Nhân khẩu & Báo cáo",
+                "Ghi nhận tạm trú, tạm vắng, chuyển đến, chuyển đi, sinh mới, qua đời và xuất báo cáo Excel"
+        );
+        FXMLLoader loader = createLoader("/views/nhankhau/BaoCaoNhanKhauView.fxml");
+        try {
+            Parent root = loader.load();
+            setContent(root);
+        } catch (IOException e) {
+            throw new RuntimeException("Lỗi nạp BaoCaoNhanKhauView.fxml: " + e.getMessage(), e);
         }
     }
 
