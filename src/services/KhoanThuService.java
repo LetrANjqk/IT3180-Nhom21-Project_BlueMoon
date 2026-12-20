@@ -92,6 +92,7 @@ public class KhoanThuService {
 
     // 2. Lấy danh sách tất cả khoản thu
     public List<KhoanThu> getAllKhoanThu() throws SQLException {
+        SessionManager.getCurrentUserId();
 
         List<KhoanThu> danhSach = new ArrayList<>();
 
@@ -116,6 +117,7 @@ public class KhoanThuService {
 
     // 3. Tìm khoản thu theo ID
     public KhoanThu getKhoanThuById(int id) throws SQLException {
+        SessionManager.getCurrentUserId();
 
         String sql = "SELECT * FROM khoan_thu WHERE id = ?";
 
@@ -140,6 +142,7 @@ public class KhoanThuService {
     // 4. Kiểm tra trùng mã khoản thu
     public boolean isMaKhoanThuExists(String maKhoanThu)
             throws SQLException {
+        SessionManager.getCurrentUserId();
 
         String sql = "SELECT 1 FROM khoan_thu "
                 + "WHERE ma_khoan_thu = ? LIMIT 1";
@@ -161,6 +164,7 @@ public class KhoanThuService {
     // 5. Kiểm tra trùng tên khoản thu
     public boolean isTenKhoanThuExists(String tenKhoanThu)
             throws SQLException {
+        SessionManager.getCurrentUserId();
 
         String sql = "SELECT 1 FROM khoan_thu "
                 + "WHERE ten_khoan_thu = ? LIMIT 1";
