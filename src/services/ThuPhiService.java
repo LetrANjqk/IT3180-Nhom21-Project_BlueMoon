@@ -36,6 +36,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 
 public class ThuPhiService {
     public static final String TIEN_MAT = "TIEN_MAT";
@@ -51,7 +52,21 @@ public class ThuPhiService {
     private static final String COT_PHIEU = "p.id, p.ky_thu_id, p.ho_khau_id, p.khoan_thu_id, "
             + "p.don_gia_ap_dung, p.dien_tich_ap_dung, p.so_tien_phai_nop, p.so_tien_da_nop, p.trang_thai";
 
+    @FunctionalInterface
+    public interface ConnectionProvider {
+        Connection open() throws SQLException;
+    }
+
+    private final ConnectionProvider connections;
     private final AuditLogService auditLogService = new AuditLogService();
+
+    public ThuPhiService() {
+        this(MysqlConnection::getConnection);
+    }
+
+    public ThuPhiService(ConnectionProvider connections) {
+        this.connections = Objects.requireNonNull(connections, "connections");
+    }
 
     public List<HoKhau> getDanhSachHoKhau() throws SQLException {
         requireThuPhiUser();
@@ -62,7 +77,7 @@ public class ThuPhiService {
                 ORDER BY h.ma_can_ho, h.id
                 """;
         List<HoKhau> danhSach = new ArrayList<>();
-        try (Connection conn = MysqlConnection.getConnection();
+        try (Connection conn = connections.open();
              PreparedStatement ps = conn.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
@@ -85,7 +100,7 @@ public class ThuPhiService {
                 FROM khoan_thu ORDER BY ten_khoan_thu, id
                 """;
         Map<Integer, KhoanThu> danhMuc = new LinkedHashMap<>();
-        try (Connection conn = MysqlConnection.getConnection();
+        try (Connection conn = connections.open();
              PreparedStatement ps = conn.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
@@ -106,7 +121,7 @@ public class ThuPhiService {
                 FROM ky_thu ORDER BY nam DESC, thang DESC
                 """;
         Map<Integer, KyThu> danhSach = new LinkedHashMap<>();
-        try (Connection conn = MysqlConnection.getConnection();
+        try (Connection conn = connections.open();
              PreparedStatement ps = conn.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
@@ -130,7 +145,7 @@ public class ThuPhiService {
                  ORDER BY ky.nam, ky.thang, k.ten_khoan_thu, p.id
                  """;
         List<PhieuThu> danhSach = new ArrayList<>();
-        try (Connection conn = MysqlConnection.getConnection();
+        try (Connection conn = connections.open();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setInt(1, hoKhauId);
             try (ResultSet rs = ps.executeQuery()) {
@@ -143,7 +158,7 @@ public class ThuPhiService {
     public List<NopTien> getLichSuNopTien(int hoKhauId) throws SQLException {
         requireThuPhiUser();
         List<NopTien> danhSach = new ArrayList<>();
-        try (Connection conn = MysqlConnection.getConnection();
+        try (Connection conn = connections.open();
              PreparedStatement ps = conn.prepareStatement("""
                      SELECT * FROM nop_tien WHERE ho_khau_id = ? ORDER BY ngay_nop DESC, id DESC
                      """)) {
@@ -200,7 +215,7 @@ public class ThuPhiService {
 
         LocalDate homNay = LocalDate.now(MUI_GIO);
         List<CongNoItem> danhSach = new ArrayList<>();
-        try (Connection conn = MysqlConnection.getConnection();
+        try (Connection conn = connections.open();
              PreparedStatement ps = conn.prepareStatement(sql.toString())) {
             for (int i = 0; i < params.size(); i++) ps.setObject(i + 1, params.get(i));
             try (ResultSet rs = ps.executeQuery()) {
@@ -245,7 +260,7 @@ public class ThuPhiService {
         }
 
         String thangBienLai = ngayNop.format(THANG_BIEN_LAI);
-        try (Connection conn = MysqlConnection.getConnection()) {
+        try (Connection conn = connections.open()) {
             // Khóa theo tháng ngăn hai phiên lấy cùng số thứ tự. Kết nối riêng giải phóng khóa khi đóng.
             khoaThangBienLai(conn, thangBienLai);
             conn.setAutoCommit(false);
@@ -289,7 +304,7 @@ public class ThuPhiService {
         if (lyDoHuy.isEmpty() || lyDoHuy.getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 65535) {
             throw new IllegalArgumentException("Lý do hủy bắt buộc và phải vừa trong trường ghi chú.");
         }
-        try (Connection conn = MysqlConnection.getConnection()) {
+        try (Connection conn = connections.open()) {
             conn.setTransactionIsolation(Connection.TRANSACTION_READ_COMMITTED);
             conn.setAutoCommit(false);
             try {
@@ -333,14 +348,14 @@ public class ThuPhiService {
 
     public List<List<String>> getNoiDungBienLai(int nopTienId) throws SQLException {
         requireThuPhiUser();
-        try (Connection conn = MysqlConnection.getConnection()) {
+        try (Connection conn = connections.open()) {
             return docNoiDungBienLai(conn, nopTienId, false);
         }
     }
 
     public boolean xuatBienLai(int nopTienId, File file) throws SQLException {
         int userId = requireThuPhiUser();
-        try (Connection conn = MysqlConnection.getConnection()) {
+        try (Connection conn = connections.open()) {
             conn.setAutoCommit(false);
             try {
                 List<List<String>> noiDung = docNoiDungBienLai(conn, nopTienId, true);
@@ -364,7 +379,7 @@ public class ThuPhiService {
                 item.getTenKhoanThu(), dinhDangTien(item.getSoTienPhaiNop()), dinhDangTien(item.getSoTienDaNop()),
                 dinhDangTien(item.getSoTienConThieu()), item.getSoTienDaNop().signum() == 0 ? "Chưa nộp" : "Nộp một phần",
                 Long.toString(item.getSoNgayQuaHan()))).toList();
-        try (Connection conn = MysqlConnection.getConnection()) {
+        try (Connection conn = connections.open()) {
             conn.setAutoCommit(false);
             try {
                 return xuatBangExcel(conn, file, tieuDe, COT_CONG_NO, rows, userId, "ky_thu", kyThu.getId(),
