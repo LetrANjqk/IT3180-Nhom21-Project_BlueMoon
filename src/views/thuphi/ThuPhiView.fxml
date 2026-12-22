@@ -51,6 +51,8 @@
 
                 <VBox spacing="5.0" GridPane.columnIndex="0">
                     <Label styleClass="field-label" text="Chọn hộ gia đình *"/>
+                    <TextField fx:id="txtTimHo" maxWidth="Infinity" promptText="Tìm mã căn hộ hoặc tên chủ hộ"
+                               styleClass="form-input"/>
                     <ComboBox fx:id="cbHoKhau" maxWidth="Infinity" onAction="#onSelectHoKhau"
                               promptText="Chọn căn hộ..." styleClass="form-input"/>
                 </VBox>
@@ -99,7 +101,7 @@
                                styleClass="form-input"/>
                 </VBox>
                 <Button fx:id="btnGhiNhanNop" minWidth="185.0" onAction="#onGhiNhanNop" styleClass="btn-primary"
-                        text="Lưu khoản nộp &amp; In biên lai"/>
+                        text="Lưu khoản nộp"/>
             </HBox>
         </VBox>
 
