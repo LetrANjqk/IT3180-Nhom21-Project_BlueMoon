@@ -17,6 +17,9 @@ import javafx.scene.control.ProgressBar;
 import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
+import javafx.scene.control.Tab;
+import javafx.scene.control.TabPane;
+import javafx.scene.layout.Priority;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.FileChooser;
@@ -151,10 +154,6 @@ public class MainLayoutController {
                 "Theo dõi công nợ",
                 "Danh sách các hộ chưa nộp hoặc nộp thiếu phí bắt buộc"
         });
-        modulePages.put(btnNavAdmin, new String[]{
-                "Quản trị tài khoản & Nhật ký hệ thống",
-                "Phê duyệt tài khoản mới, phân quyền vai trò và theo dõi nhật ký thao tác"
-        });
 
         for (Map.Entry<Button, String[]> entry : modulePages.entrySet()) {
             Button btn = entry.getKey();
@@ -204,6 +203,9 @@ public class MainLayoutController {
         }
         if (btnNavThongKe != null) {
             btnNavThongKe.setOnAction(e -> openThongKe());
+        }
+        if (btnNavAdmin != null) {
+            btnNavAdmin.setOnAction(e -> openAdmin());
         }
     }
 
@@ -373,6 +375,44 @@ public class MainLayoutController {
             setContent(root);
         } catch (IOException e) {
             throw new RuntimeException("Lỗi nạp ThongKeView.fxml: " + e.getMessage(), e);
+        }
+    }
+
+    private void openAdmin() {
+        if (!SessionManager.hasRole(AuthService.ROLE_TRUONG_BQT)) {
+            return;
+        }
+        setActiveNav(btnNavAdmin);
+        setHeader(
+                "Quản trị tài khoản & Nhật ký hệ thống",
+                "Phê duyệt tài khoản mới, phân quyền vai trò và theo dõi nhật ký thao tác (chỉ Trưởng BQT)"
+        );
+        try {
+            FXMLLoader accountLoader = createLoader("/views/admin/AdminAccountView.fxml");
+            Parent accountView = accountLoader.load();
+
+            FXMLLoader auditLoader = createLoader("/views/admin/AuditLogView.fxml");
+            Parent auditView = auditLoader.load();
+            AdminController auditController = auditLoader.getController();
+
+            Tab tabAccounts = new Tab("Quản trị Tài khoản (UC15a)", accountView);
+            Tab tabAudit = new Tab("Nhật ký hệ thống — Audit Log (UC15b)", auditView);
+
+            TabPane tabPane = new TabPane(tabAccounts, tabAudit);
+            tabPane.setTabClosingPolicy(TabPane.TabClosingPolicy.UNAVAILABLE);
+            tabPane.getSelectionModel().selectedItemProperty().addListener((obs, oldTab, newTab) -> {
+                if (newTab == tabAudit && auditController != null) {
+                    auditController.refreshAuditLogs();
+                }
+            });
+
+            VBox wrapper = new VBox(tabPane);
+            wrapper.setStyle("-fx-padding: 12 18 18 18;");
+            VBox.setVgrow(tabPane, Priority.ALWAYS);
+
+            setContent(wrapper);
+        } catch (IOException e) {
+            throw new RuntimeException("Lỗi nạp giao diện Quản trị & Nhật ký: " + e.getMessage(), e);
         }
     }
 

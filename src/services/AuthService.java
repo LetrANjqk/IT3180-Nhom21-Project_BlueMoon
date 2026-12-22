@@ -12,11 +12,14 @@ import java.sql.SQLException;
 import java.sql.SQLIntegrityConstraintViolationException;
 import java.sql.Statement;
 import java.sql.Timestamp;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
 import java.util.regex.Pattern;
 
 /**
- * Service xử lý xác thực, đăng ký chờ duyệt, quản lý hồ sơ cá nhân và đổi mật khẩu (Phân hệ E1: UC01-UC03).
- * Phần quản trị tài khoản (UC15a) sẽ được bổ sung ở Giai đoạn 3 (Release 2).
+ * Service xử lý xác thực, hồ sơ cá nhân, đổi mật khẩu (E1: UC01-UC03)
+ * và quản trị tài khoản, phê duyệt, phân quyền, khóa/mở khóa (E8: UC15a).
  */
 public class AuthService {
 
@@ -28,8 +31,13 @@ public class AuthService {
     public static final String STATUS_HOAT_DONG = "HOAT_DONG";
     public static final String STATUS_BI_KHOA = "BI_KHOA";
 
-    private static final String ACTION_CREATE = "CREATE";
-    private static final String ACTION_UPDATE = "UPDATE";
+    private static final Set<String> VALID_ROLES = Set.of(
+            ROLE_TRUONG_BQT, ROLE_THANH_VIEN_BQT, ROLE_THU_QUY
+    );
+    private static final Set<String> VALID_STATUSES = Set.of(
+            STATUS_CHO_DUYET, STATUS_HOAT_DONG, STATUS_BI_KHOA
+    );
+
     private static final String TARGET_USERS = "users";
 
     private static final Pattern USERNAME_PATTERN = Pattern.compile("^[A-Za-z0-9_.-]{4,30}$");
@@ -50,10 +58,8 @@ public class AuthService {
         this.auditLogService = auditLogService;
     }
 
-    /**
-     * UC01 - Đăng ký tài khoản mới.
-     * Mặc định gán role = THANH_VIEN_BQT, trang_thai = CHO_DUYET và ghi Audit Log CREATE trong cùng Transaction.
-     */
+    // ==================== UC01 - UC03 (E1) ====================
+
     public User dangKy(String hoTen, String username, String matKhau, String xacNhan,
                        String soDienThoai, String email, String chucVu) {
         String cleanHoTen = trimToNull(hoTen);
@@ -113,7 +119,7 @@ public class AuthService {
             auditLogService.log(
                     conn,
                     generatedId,
-                    ACTION_CREATE,
+                    AuditLogService.ACTION_CREATE,
                     TARGET_USERS,
                     generatedId,
                     null,
@@ -143,10 +149,6 @@ public class AuthService {
         }
     }
 
-    /**
-     * UC02 - Đăng nhập hệ thống.
-     * Sai username hoặc mật khẩu trả về cùng một thông báo chung; đúng mật khẩu mới kiểm tra trạng thái tài khoản.
-     */
     public User dangNhap(String username, String matKhau) {
         String cleanUsername = trimToNull(username);
         if (cleanUsername == null) {
@@ -189,16 +191,10 @@ public class AuthService {
         }
     }
 
-    /**
-     * UC02 - Đăng xuất và xóa phiên làm việc hiện tại.
-     */
     public void dangXuat() {
         SessionManager.clearSession();
     }
 
-    /**
-     * UC03 - Xem thông tin hồ sơ tài khoản đang đăng nhập (không trả về passwordHash).
-     */
     public User xemThongTin() {
         int currentUserId = requireAuthenticatedUserId();
         Connection conn = null;
@@ -218,10 +214,6 @@ public class AuthService {
         }
     }
 
-    /**
-     * UC03 - Cập nhật thông tin cá nhân.
-     * Chỉ cho phép cập nhật 3 trường: họ tên, số điện thoại, email (Chức vụ BQT chỉ đọc).
-     */
     public User capNhatThongTin(String hoTen, String soDienThoai, String email) {
         int currentUserId = requireAuthenticatedUserId();
 
@@ -261,7 +253,7 @@ public class AuthService {
             auditLogService.log(
                     conn,
                     currentUserId,
-                    ACTION_UPDATE,
+                    AuditLogService.ACTION_UPDATE,
                     TARGET_USERS,
                     currentUserId,
                     beforeJson,
@@ -286,10 +278,6 @@ public class AuthService {
         }
     }
 
-    /**
-     * UC03 - Đổi mật khẩu tài khoản đang đăng nhập.
-     * Lưu mật khẩu mới dạng BCrypt và ghi Audit Log không chứa mật khẩu/mã băm trong cùng Transaction.
-     */
     public void doiMatKhau(String matKhauCu, String matKhauMoi, String xacNhan) {
         int currentUserId = requireAuthenticatedUserId();
 
@@ -327,7 +315,7 @@ public class AuthService {
             auditLogService.log(
                     conn,
                     currentUserId,
-                    ACTION_UPDATE,
+                    AuditLogService.ACTION_UPDATE,
                     TARGET_USERS,
                     currentUserId,
                     null,
@@ -350,6 +338,321 @@ public class AuthService {
         }
     }
 
+    // ==================== UC15a - QUẢN TRỊ TÀI KHOẢN (E8) ====================
+
+    /**
+     * Lấy danh sách tài khoản theo bộ lọc từ khóa, vai trò và trạng thái (chỉ TRUONG_BQT).
+     */
+    public List<User> getAllUsers(String keyword, String roleFilter, String statusFilter) {
+        requireTruongBqt();
+
+        StringBuilder sql = new StringBuilder(SQL_SELECT_USER_BASE + "WHERE 1=1");
+        List<Object> params = new ArrayList<>();
+
+        String cleanKeyword = trimToNull(keyword);
+        if (cleanKeyword != null) {
+            sql.append(" AND (username LIKE ? OR ho_ten LIKE ? OR email LIKE ?)");
+            String like = "%" + cleanKeyword + "%";
+            params.add(like);
+            params.add(like);
+            params.add(like);
+        }
+        if (roleFilter != null && !roleFilter.isBlank() && !"ALL".equalsIgnoreCase(roleFilter.trim())) {
+            String normalizedRole = roleFilter.trim().toUpperCase();
+            if (!VALID_ROLES.contains(normalizedRole)) {
+                throw new IllegalArgumentException("Vai trò lọc không hợp lệ: " + roleFilter);
+            }
+            sql.append(" AND role = ?");
+            params.add(normalizedRole);
+        }
+        if (statusFilter != null && !statusFilter.isBlank() && !"ALL".equalsIgnoreCase(statusFilter.trim())) {
+            String normalizedStatus = statusFilter.trim().toUpperCase();
+            if (!VALID_STATUSES.contains(normalizedStatus)) {
+                throw new IllegalArgumentException("Trạng thái lọc không hợp lệ: " + statusFilter);
+            }
+            sql.append(" AND trang_thai = ?");
+            params.add(normalizedStatus);
+        }
+        sql.append(" ORDER BY CASE trang_thai WHEN 'CHO_DUYET' THEN 0 WHEN 'HOAT_DONG' THEN 1 ELSE 2 END, id ASC");
+
+        List<User> list = new ArrayList<>();
+        try (Connection conn = MysqlConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql.toString())) {
+            for (int i = 0; i < params.size(); i++) {
+                ps.setObject(i + 1, params.get(i));
+            }
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    list.add(mapRowToUser(rs, false));
+                }
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException("Lỗi tải danh sách tài khoản: " + e.getMessage(), e);
+        }
+        return list;
+    }
+
+    /**
+     * Phê duyệt tài khoản đang ở trạng thái CHO_DUYET -> HOAT_DONG trong 1 Transaction.
+     */
+    public User approveUser(int targetUserId) {
+        int adminId = requireTruongBqt();
+
+        Connection conn = null;
+        try {
+            conn = MysqlConnection.getConnection();
+            conn.setAutoCommit(false);
+
+            User existing = findByIdForUpdate(conn, targetUserId, false);
+            if (existing == null) {
+                throw new IllegalArgumentException("Không tìm thấy tài khoản ID = " + targetUserId);
+            }
+            if (!STATUS_CHO_DUYET.equalsIgnoreCase(existing.getTrangThai())) {
+                throw new IllegalStateException("Chỉ có thể phê duyệt tài khoản đang ở trạng thái CHỜ DUYỆT.");
+            }
+            String beforeJson = toUserAuditJson(existing);
+
+            try (PreparedStatement ps = conn.prepareStatement(
+                    "UPDATE users SET trang_thai = ? WHERE id = ?")) {
+                ps.setString(1, STATUS_HOAT_DONG);
+                ps.setInt(2, targetUserId);
+                ps.executeUpdate();
+            }
+
+            User updated = findById(conn, targetUserId, false);
+            auditLogService.log(
+                    conn,
+                    adminId,
+                    AuditLogService.ACTION_UPDATE,
+                    TARGET_USERS,
+                    targetUserId,
+                    beforeJson,
+                    toUserAuditJson(updated),
+                    "Phê duyệt kích hoạt tài khoản chờ duyệt (UC15a)"
+            );
+
+            conn.commit();
+            return updated;
+        } catch (IllegalArgumentException | IllegalStateException e) {
+            rollbackQuietly(conn);
+            throw e;
+        } catch (SQLException e) {
+            rollbackQuietly(conn);
+            throw new RuntimeException("Lỗi phê duyệt tài khoản: " + e.getMessage(), e);
+        } catch (RuntimeException e) {
+            rollbackQuietly(conn);
+            throw e;
+        } finally {
+            resetAutoCommitAndClose(conn);
+        }
+    }
+
+    /**
+     * Khóa tài khoản HOAT_DONG -> BI_KHOA.
+     * Chặn tự khóa tài khoản đang đăng nhập và chặn khóa Trưởng BQT duy nhất đang hoạt động.
+     */
+    public User lockUser(int targetUserId, String lyDo) {
+        int adminId = requireTruongBqt();
+        if (targetUserId == adminId) {
+            throw new IllegalStateException("Không thể tự khóa tài khoản Trưởng BQT đang đăng nhập.");
+        }
+        String cleanReason = trimToNull(lyDo);
+        if (cleanReason == null) {
+            cleanReason = "Khóa tài khoản bởi Trưởng BQT (UC15a)";
+        }
+
+        Connection conn = null;
+        try {
+            conn = MysqlConnection.getConnection();
+            conn.setAutoCommit(false);
+
+            User existing = findByIdForUpdate(conn, targetUserId, false);
+            if (existing == null) {
+                throw new IllegalArgumentException("Không tìm thấy tài khoản ID = " + targetUserId);
+            }
+            if (STATUS_CHO_DUYET.equalsIgnoreCase(existing.getTrangThai())) {
+                throw new IllegalStateException("Tài khoản đang chờ duyệt, không thể chuyển sang trạng thái khóa.");
+            }
+            if (STATUS_BI_KHOA.equalsIgnoreCase(existing.getTrangThai())) {
+                throw new IllegalStateException("Tài khoản này đã ở trạng thái BỊ KHÓA.");
+            }
+            if (ROLE_TRUONG_BQT.equalsIgnoreCase(existing.getRole())
+                    && countOtherActiveTruongBqt(conn, targetUserId) == 0) {
+                throw new IllegalStateException("Không thể khóa tài khoản Trưởng BQT duy nhất đang hoạt động.");
+            }
+
+            String beforeJson = toUserAuditJson(existing);
+            try (PreparedStatement ps = conn.prepareStatement(
+                    "UPDATE users SET trang_thai = ? WHERE id = ?")) {
+                ps.setString(1, STATUS_BI_KHOA);
+                ps.setInt(2, targetUserId);
+                ps.executeUpdate();
+            }
+
+            User updated = findById(conn, targetUserId, false);
+            auditLogService.log(
+                    conn,
+                    adminId,
+                    AuditLogService.ACTION_UPDATE,
+                    TARGET_USERS,
+                    targetUserId,
+                    beforeJson,
+                    toUserAuditJson(updated),
+                    cleanReason
+            );
+
+            conn.commit();
+            return updated;
+        } catch (IllegalArgumentException | IllegalStateException e) {
+            rollbackQuietly(conn);
+            throw e;
+        } catch (SQLException e) {
+            rollbackQuietly(conn);
+            throw new RuntimeException("Lỗi khóa tài khoản: " + e.getMessage(), e);
+        } catch (RuntimeException e) {
+            rollbackQuietly(conn);
+            throw e;
+        } finally {
+            resetAutoCommitAndClose(conn);
+        }
+    }
+
+    /**
+     * Mở khóa tài khoản BI_KHOA -> HOAT_DONG.
+     */
+    public User unlockUser(int targetUserId, String lyDo) {
+        int adminId = requireTruongBqt();
+        String cleanReason = trimToNull(lyDo);
+        if (cleanReason == null) {
+            cleanReason = "Mở khóa tài khoản bởi Trưởng BQT (UC15a)";
+        }
+
+        Connection conn = null;
+        try {
+            conn = MysqlConnection.getConnection();
+            conn.setAutoCommit(false);
+
+            User existing = findByIdForUpdate(conn, targetUserId, false);
+            if (existing == null) {
+                throw new IllegalArgumentException("Không tìm thấy tài khoản ID = " + targetUserId);
+            }
+            if (!STATUS_BI_KHOA.equalsIgnoreCase(existing.getTrangThai())) {
+                throw new IllegalStateException("Chỉ có thể mở khóa tài khoản đang ở trạng thái BỊ KHÓA.");
+            }
+
+            String beforeJson = toUserAuditJson(existing);
+            try (PreparedStatement ps = conn.prepareStatement(
+                    "UPDATE users SET trang_thai = ? WHERE id = ?")) {
+                ps.setString(1, STATUS_HOAT_DONG);
+                ps.setInt(2, targetUserId);
+                ps.executeUpdate();
+            }
+
+            User updated = findById(conn, targetUserId, false);
+            auditLogService.log(
+                    conn,
+                    adminId,
+                    AuditLogService.ACTION_UPDATE,
+                    TARGET_USERS,
+                    targetUserId,
+                    beforeJson,
+                    toUserAuditJson(updated),
+                    cleanReason
+            );
+
+            conn.commit();
+            return updated;
+        } catch (IllegalArgumentException | IllegalStateException e) {
+            rollbackQuietly(conn);
+            throw e;
+        } catch (SQLException e) {
+            rollbackQuietly(conn);
+            throw new RuntimeException("Lỗi mở khóa tài khoản: " + e.getMessage(), e);
+        } catch (RuntimeException e) {
+            rollbackQuietly(conn);
+            throw e;
+        } finally {
+            resetAutoCommitAndClose(conn);
+        }
+    }
+
+    /**
+     * Thay đổi vai trò (role) của tài khoản (UC15a).
+     * Bắt buộc nhập lý do ghi Audit Log (ROLE_CHANGE); chặn tự hạ quyền hoặc hạ quyền Trưởng BQT duy nhất.
+     */
+    public User changeUserRole(int targetUserId, String newRole, String lyDo) {
+        int adminId = requireTruongBqt();
+
+        String normalizedRole = newRole != null ? newRole.trim().toUpperCase() : "";
+        if (!VALID_ROLES.contains(normalizedRole)) {
+            throw new IllegalArgumentException("Vai trò mới không hợp lệ: " + newRole);
+        }
+        String cleanReason = trimToNull(lyDo);
+        if (cleanReason == null || cleanReason.length() < 3) {
+            throw new IllegalArgumentException("Vui lòng nhập lý do điều chỉnh vai trò (tối thiểu 3 ký tự) để lưu Audit Log.");
+        }
+
+        Connection conn = null;
+        try {
+            conn = MysqlConnection.getConnection();
+            conn.setAutoCommit(false);
+
+            User existing = findByIdForUpdate(conn, targetUserId, false);
+            if (existing == null) {
+                throw new IllegalArgumentException("Không tìm thấy tài khoản ID = " + targetUserId);
+            }
+            if (normalizedRole.equalsIgnoreCase(existing.getRole())) {
+                throw new IllegalArgumentException("Vai trò mới trùng với vai trò hiện tại của tài khoản.");
+            }
+
+            boolean demotingTruongBqt = ROLE_TRUONG_BQT.equalsIgnoreCase(existing.getRole())
+                    && !ROLE_TRUONG_BQT.equalsIgnoreCase(normalizedRole);
+            if (demotingTruongBqt) {
+                if (targetUserId == adminId) {
+                    throw new IllegalStateException("Không thể tự hạ quyền tài khoản Trưởng BQT đang đăng nhập.");
+                }
+                if (STATUS_HOAT_DONG.equalsIgnoreCase(existing.getTrangThai())
+                        && countOtherActiveTruongBqt(conn, targetUserId) == 0) {
+                    throw new IllegalStateException("Hệ thống phải duy trì ít nhất một tài khoản Trưởng BQT đang hoạt động.");
+                }
+            }
+
+            String beforeJson = toUserAuditJson(existing);
+            try (PreparedStatement ps = conn.prepareStatement(
+                    "UPDATE users SET role = ? WHERE id = ?")) {
+                ps.setString(1, normalizedRole);
+                ps.setInt(2, targetUserId);
+                ps.executeUpdate();
+            }
+
+            User updated = findById(conn, targetUserId, false);
+            auditLogService.log(
+                    conn,
+                    adminId,
+                    AuditLogService.ACTION_ROLE_CHANGE,
+                    TARGET_USERS,
+                    targetUserId,
+                    beforeJson,
+                    toUserAuditJson(updated),
+                    cleanReason
+            );
+
+            conn.commit();
+            return updated;
+        } catch (IllegalArgumentException | IllegalStateException e) {
+            rollbackQuietly(conn);
+            throw e;
+        } catch (SQLException e) {
+            rollbackQuietly(conn);
+            throw new RuntimeException("Lỗi thay đổi vai trò tài khoản: " + e.getMessage(), e);
+        } catch (RuntimeException e) {
+            rollbackQuietly(conn);
+            throw e;
+        } finally {
+            resetAutoCommitAndClose(conn);
+        }
+    }
+
     // ==================== PRIVATE HELPERS ====================
 
     private int requireAuthenticatedUserId() {
@@ -357,6 +660,26 @@ public class AuthService {
             throw new SecurityException("Phiên đăng nhập không hợp lệ. Vui lòng đăng nhập lại.");
         }
         return SessionManager.getCurrentUserId();
+    }
+
+    private int requireTruongBqt() {
+        int userId = requireAuthenticatedUserId();
+        if (!SessionManager.hasRole(ROLE_TRUONG_BQT)) {
+            throw new SecurityException("Chỉ vai trò Trưởng BQT (TRUONG_BQT) mới có quyền thực hiện chức năng quản trị tài khoản.");
+        }
+        return userId;
+    }
+
+    private int countOtherActiveTruongBqt(Connection conn, int excludeUserId) throws SQLException {
+        String sql = "SELECT COUNT(*) FROM users WHERE role = ? AND trang_thai = ? AND id <> ?";
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, ROLE_TRUONG_BQT);
+            ps.setString(2, STATUS_HOAT_DONG);
+            ps.setInt(3, excludeUserId);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? rs.getInt(1) : 0;
+            }
+        }
     }
 
     private void validateHoTen(String hoTen) {
