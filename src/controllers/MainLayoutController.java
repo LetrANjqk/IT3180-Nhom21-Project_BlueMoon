@@ -161,6 +161,14 @@ public class MainLayoutController {
             String[] meta = entry.getValue();
             if (btn != null) {
                 btn.setOnAction(e -> {
+                    if (btn == btnNavThuPhi) {
+                        openThuPhi(meta[0], meta[1]);
+                        return;
+                    }
+                    if (btn == btnNavCongNo) {
+                        openCongNo(meta[0], meta[1]);
+                        return;
+                    }
                     setActiveNav(btn);
                     setHeader(meta[0], meta[1]);
                     setContent(createModulePlaceholder(meta[0], meta[1]));
@@ -291,6 +299,32 @@ public class MainLayoutController {
             setContent(root);
         } catch (IOException e) {
             throw new RuntimeException("Lỗi nạp NhanKhauView.fxml: " + e.getMessage(), e);
+        }
+    }
+
+    private void openThuPhi(String title, String subtitle) {
+        if (SessionManager.hasRole(AuthService.ROLE_THU_QUY)
+                || SessionManager.hasRole(AuthService.ROLE_TRUONG_BQT)) {
+            openE4View(btnNavThuPhi, title, subtitle, "ThuPhiView.fxml");
+        }
+    }
+
+    private void openCongNo(String title, String subtitle) {
+        if (SessionManager.hasRole(AuthService.ROLE_THANH_VIEN_BQT)
+                || SessionManager.hasRole(AuthService.ROLE_THU_QUY)
+                || SessionManager.hasRole(AuthService.ROLE_TRUONG_BQT)) {
+            openE4View(btnNavCongNo, title, subtitle, "CongNoView.fxml");
+        }
+    }
+
+    private void openE4View(Button button, String title, String subtitle, String fileName) {
+        try {
+            Parent root = createLoader("/views/thuphi/" + fileName).load();
+            setActiveNav(button);
+            setHeader(title, subtitle);
+            setContent(root);
+        } catch (IOException e) {
+            throw new IllegalStateException("Lỗi nạp " + fileName, e);
         }
     }
 
