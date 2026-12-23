@@ -1,0 +1,54 @@
+@startuml
+top to bottom direction
+skinparam backgroundColor #FFFFFF
+skinparam packageStyle folder
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam dpi 150
+skinparam linetype polyline
+skinparam ArrowFontSize 11
+skinparam ArrowFontColor #334155
+skinparam nodesep 70
+skinparam ranksep 80
+
+package "BlueMoon System (E2 - Hộ gia đình & Nhân khẩu)" {
+  package "Views (views.hokhau & views.nhankhau)" as V #F8FAFC {
+    [HoKhauView.fxml]
+    [HoKhauFormDialog.fxml]
+    [NhanKhauView.fxml]
+    [BienDongDialog.fxml]
+    [BaoCaoNhanKhauView.fxml]
+  }
+  package "Controllers (controllers)" as C #F0FDF4 {
+    [HoKhauController]
+    [NhanKhauController]
+  }
+  package "Services (services)" as S #EFF6FF {
+    [HoKhauService]
+    [NhanKhauService]
+    [AuditLogService]
+  }
+  package "Models (models)" as M #FEFCE8 {
+    [HoKhau]
+    [NhanKhau]
+    [BienDongNhanKhau]
+  }
+  package "Utils (utils)" as U #FAF5FF {
+    [MysqlConnection]
+    [SessionManager]
+    [ExcelExporter]
+  }
+}
+
+database "MySQL Server\n(ho_khau, nhan_khau, bien_dong_nhan_khau, audit_log;\nphieu_thu, nop_tien: chỉ đọc)" as DB #FFF4E0
+
+V ..down..> C : fx:controller / sự kiện UI
+C ..down..> S : gọi nghiệp vụ
+S ..down..> M : ánh xạ thực thể
+M -[hidden]down- U
+
+C ..> M : dữ liệu form
+C ..> U : phân quyền UI
+S ..> U : kết nối DB, phiên, xuất Excel
+S ..down..> DB : JDBC (PreparedStatement)
+@enduml
