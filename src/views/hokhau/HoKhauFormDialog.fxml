@@ -31,7 +31,7 @@
         <Label styleClass="field-label" text="Tên chủ hộ *"/>
         <TextField fx:id="txtTenChuHo" maxWidth="Infinity" promptText="Nhập họ và tên chủ hộ" styleClass="form-input"/>
         <Label fx:id="lblChuHoHint" styleClass="caption" wrapText="true"
-               text="Sẽ tự động đồng bộ từ phân hệ Nhân khẩu (UC05) khi có nhân khẩu mang vai trò Chủ hộ"/>
+               text="Sẽ tự động đồng bộ khi có nhân khẩu mang vai trò Chủ hộ"/>
     </VBox>
 
     <HBox spacing="12.0">

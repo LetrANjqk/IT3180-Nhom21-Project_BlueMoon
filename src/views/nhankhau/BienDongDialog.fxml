@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import javafx.scene.Group?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.DatePicker?>
@@ -11,7 +12,9 @@
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.RowConstraints?>
+<?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
+<?import javafx.scene.shape.SVGPath?>
 
 <!--
   SC07 / UC06 - Hộp thoại Ghi nhận Biến động Nhân khẩu
@@ -24,10 +27,9 @@
 
     <HBox alignment="CENTER_LEFT" spacing="10.0">
         <VBox spacing="2.0" HBox.hgrow="ALWAYS">
-            <Label fx:id="lblDialogTitle" styleClass="h2-dark" text="Ghi nhận Biến động Nhân khẩu (UC06)"/>
-            <Label styleClass="caption" text="Tự động cập nhật trạng thái trên bảng nhan_khau và ghi Audit Log trong cùng Transaction"/>
+            <Label fx:id="lblDialogTitle" styleClass="h2-dark" text="Ghi nhận Biến động Nhân khẩu"/>
+            <Label styleClass="caption" text="Trạng thái cư trú của nhân khẩu sẽ được tự động cập nhật sau khi xác nhận"/>
         </VBox>
-        <Label styleClass="badge-info" text="UC06"/>
     </HBox>
 
     <GridPane hgap="12.0" vgap="10.0">
@@ -100,7 +102,7 @@
             </VBox>
 
             <VBox spacing="4.0" GridPane.columnIndex="1" GridPane.rowIndex="1">
-                <Label styleClass="field-label" text="Số CCCD (12 số / NULL)"/>
+                <Label styleClass="field-label" text="Số CCCD (12 chữ số)"/>
                 <TextField fx:id="txtCccdMoi" maxWidth="Infinity" promptText="Trẻ nhỏ có thể để trống" styleClass="form-input"/>
             </VBox>
 
@@ -122,7 +124,7 @@
           visible="false">
         <Label styleClass="field-label" text="Bắt buộc chỉ định Chủ hộ thay thế *"/>
         <Label styleClass="caption" wrapText="true"
-               text="Nhân khẩu này đang là Chủ hộ. Khi chuyển đi hoặc qua đời, cần chọn thành viên khác làm Chủ hộ mới để đồng bộ ho_khau.ten_chu_ho."/>
+               text="Nhân khẩu này đang là Chủ hộ. Khi chuyển đi hoặc qua đời, vui lòng chọn thành viên khác làm Chủ hộ mới."/>
         <ComboBox fx:id="cbChuHoThayThe" maxWidth="Infinity" promptText="Chọn thành viên làm Chủ hộ mới..."
                   styleClass="form-input"/>
     </VBox>
@@ -144,6 +146,14 @@
     <HBox alignment="CENTER_RIGHT" spacing="10.0">
         <Region HBox.hgrow="ALWAYS"/>
         <Button fx:id="btnCancelBienDong" styleClass="btn-outline" text="Hủy bỏ"/>
-        <Button fx:id="btnConfirmBienDong" styleClass="btn-primary" text="Xác nhận ghi nhận"/>
+        <Button fx:id="btnConfirmBienDong" styleClass="btn-primary" text="Xác nhận ghi nhận">
+            <graphic>
+                <StackPane maxHeight="15.0" maxWidth="15.0" minHeight="15.0" minWidth="15.0" prefHeight="15.0" prefWidth="15.0">
+                    <Group>
+                        <SVGPath content="M20 6L9 17l-5-5" scaleX="0.62" scaleY="0.62" styleClass="icon-svg, icon-svg-white"/>
+                    </Group>
+                </StackPane>
+            </graphic>
+        </Button>
     </HBox>
 </VBox>

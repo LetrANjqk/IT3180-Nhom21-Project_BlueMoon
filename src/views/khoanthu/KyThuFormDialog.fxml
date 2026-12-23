@@ -19,7 +19,7 @@
     <VBox spacing="3.0">
         <Label fx:id="lblDialogTitle" styleClass="h2-dark" text="Lập kỳ thu hàng tháng mới"/>
         <Label styleClass="caption" wrapText="true"
-               text="Hệ thống sẽ tự động sinh phiếu thu cho toàn bộ căn hộ Đang ở và lưu snapshot diện tích + đơn giá hiện hành."/>
+               text="Hệ thống sẽ tự động khởi tạo phiếu thu cho toàn bộ căn hộ đang ở theo diện tích và đơn giá hiện hành."/>
     </VBox>
 
     <HBox spacing="12.0">

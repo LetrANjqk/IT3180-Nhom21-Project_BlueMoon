@@ -17,9 +17,9 @@
       xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1">
 
     <HBox alignment="CENTER_LEFT" spacing="8.0">
-        <Label styleClass="badge-danger" text="MODAL HỦY PHIẾU NỘP (DA_HUY)"/>
+        <Label styleClass="badge-danger" text="HỦY PHIẾU NỘP"/>
         <Region HBox.hgrow="ALWAYS"/>
-        <Label styleClass="caption" text="Lưu Audit Log: CANCEL"/>
+        <Label styleClass="caption" text="Ghi nhận lịch sử"/>
     </HBox>
 
     <VBox spacing="4.0">
@@ -29,7 +29,7 @@
     </VBox>
 
     <Label maxWidth="Infinity" styleClass="alert-danger" wrapText="true"
-           text="Quy tắc kế toán: Không sửa trực tiếp số tiền đã thu. Khi xác nhận hủy, giao dịch sẽ chuyển sang trạng thái DA_HUY, công nợ phiếu thu được cập nhật lại trong cùng Transaction và ghi nhận Audit Log hành động CANCEL."/>
+           text="Quy tắc kế toán: Không sửa trực tiếp số tiền đã thu. Khi xác nhận hủy, giao dịch sẽ chuyển sang trạng thái Đã hủy và công nợ của hộ được cập nhật lại tự động."/>
 
     <VBox spacing="5.0">
         <Label styleClass="field-label" text="Lý do hủy giao dịch (Bắt buộc) *"/>

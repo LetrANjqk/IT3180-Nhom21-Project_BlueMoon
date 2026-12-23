@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import javafx.scene.Group?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.ProgressBar?>
@@ -10,7 +11,9 @@
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.RowConstraints?>
+<?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
+<?import javafx.scene.shape.SVGPath?>
 
 <VBox spacing="18.0" styleClass="page-container" stylesheets="@../../application/application.css"
       xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1">
@@ -31,7 +34,12 @@
             <HBox alignment="CENTER_LEFT">
                 <Label styleClass="kpi-title" text="TỔNG HỘ ĐANG Ở"/>
                 <Region HBox.hgrow="ALWAYS"/>
-                <Label styleClass="kpi-icon-blue" text="HỘ"/>
+                <StackPane styleClass="kpi-icon-blue">
+                    <Group>
+                        <SVGPath content="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2 M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2 M10 6h4 M10 10h4 M10 14h4 M10 18h4"
+                                 scaleX="0.68" scaleY="0.68" styleClass="icon-svg, icon-svg-blue"/>
+                    </Group>
+                </StackPane>
             </HBox>
             <Label fx:id="lblTongHo" styleClass="kpi-value-blue" text="11 hộ"/>
             <Label fx:id="lblTongHoSub" styleClass="kpi-sub" text="+1 hộ cũ ngừng sử dụng (P0602)"/>
@@ -41,7 +49,12 @@
             <HBox alignment="CENTER_LEFT">
                 <Label styleClass="kpi-title" text="TỔNG NHÂN KHẨU CƯ TRÚ"/>
                 <Region HBox.hgrow="ALWAYS"/>
-                <Label styleClass="kpi-icon-teal" text="NK"/>
+                <StackPane styleClass="kpi-icon-teal">
+                    <Group>
+                        <SVGPath content="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M9 7a4 4 0 1 0 0.01 0 M22 21v-2a4 4 0 0 0-3-3.87 M16 3.13a4 4 0 0 1 0 7.75"
+                                 scaleX="0.68" scaleY="0.68" styleClass="icon-svg, icon-svg-teal"/>
+                    </Group>
+                </StackPane>
             </HBox>
             <Label fx:id="lblTongNhanKhau" styleClass="kpi-value-teal" text="23 người"/>
             <Label fx:id="lblTongNhanKhauSub" styleClass="kpi-sub" text="21 Thường trú • 1 Tạm trú • 1 Tạm vắng"/>
@@ -51,7 +64,12 @@
             <HBox alignment="CENTER_LEFT">
                 <Label styleClass="kpi-title" text="ĐÃ THU KỲ THÁNG 11/2026"/>
                 <Region HBox.hgrow="ALWAYS"/>
-                <Label styleClass="kpi-icon-green" text="₫"/>
+                <StackPane styleClass="kpi-icon-green">
+                    <Group>
+                        <SVGPath content="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1 M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"
+                                 scaleX="0.68" scaleY="0.68" styleClass="icon-svg, icon-svg-green"/>
+                    </Group>
+                </StackPane>
             </HBox>
             <Label fx:id="lblDaThuKy" styleClass="kpi-value-green" text="7.354.800 VNĐ"/>
             <Label fx:id="lblDaThuKySub" styleClass="kpi-sub" text="Đạt 66,0% tổng phải thu bắt buộc"/>
@@ -61,7 +79,12 @@
             <HBox alignment="CENTER_LEFT">
                 <Label styleClass="kpi-title" text="HỘ CHƯA HOÀN THÀNH PHÍ"/>
                 <Region HBox.hgrow="ALWAYS"/>
-                <Label styleClass="kpi-icon-red" text="!"/>
+                <StackPane styleClass="kpi-icon-red">
+                    <Group>
+                        <SVGPath content="M12 2a10 10 0 1 0 0 20 10 10 0 1 0 0-20z M12 8v4 M12 16v0.01"
+                                 scaleX="0.68" scaleY="0.68" styleClass="icon-svg, icon-svg-red"/>
+                    </Group>
+                </StackPane>
             </HBox>
             <Label fx:id="lblHoChuaHoanThanh" styleClass="kpi-value-red" text="4 hộ"/>
             <Label fx:id="lblHoChuaHoanThanhSub" styleClass="kpi-sub" text="Còn thiếu: 3.789.000 VNĐ (Hạn 25/11)"/>
@@ -134,19 +157,63 @@
                 <Label styleClass="badge-danger" text="2 cảnh báo"/>
             </HBox>
 
-            <Label fx:id="lblAlertChoDuyet" maxWidth="Infinity" styleClass="alert-warning" wrapText="true"
-                   text="1 tài khoản đang chờ phê duyệt — Nguyễn Hoàng Thái Sơn"/>
+            <Label fx:id="lblAlertChoDuyet" graphicTextGap="9.0" maxWidth="Infinity" styleClass="alert-warning" wrapText="true"
+                   text="1 tài khoản đang chờ phê duyệt — Nguyễn Hoàng Thái Sơn">
+                <graphic>
+                    <StackPane maxHeight="16.0" maxWidth="16.0" minHeight="16.0" minWidth="16.0" prefHeight="16.0" prefWidth="16.0">
+                        <Group>
+                            <SVGPath content="M12 2a10 10 0 1 0 0 20 10 10 0 1 0 0-20z M12 6v6l4 2"
+                                     scaleX="0.62" scaleY="0.62" styleClass="icon-svg, icon-svg-amber"/>
+                        </Group>
+                    </StackPane>
+                </graphic>
+            </Label>
 
-            <Label fx:id="lblAlertChuaDong" maxWidth="Infinity" styleClass="alert-danger" wrapText="true"
-                   text="4 hộ chưa hoàn thành phí kỳ 11/2026 — P1804, P2006, P2201, P2502"/>
+            <Label fx:id="lblAlertChuaDong" graphicTextGap="9.0" maxWidth="Infinity" styleClass="alert-danger" wrapText="true"
+                   text="4 hộ chưa hoàn thành phí kỳ 11/2026 — P1804, P2006, P2201, P2502">
+                <graphic>
+                    <StackPane maxHeight="16.0" maxWidth="16.0" minHeight="16.0" minWidth="16.0" prefHeight="16.0" prefWidth="16.0">
+                        <Group>
+                            <SVGPath content="M12 2a10 10 0 1 0 0 20 10 10 0 1 0 0-20z M12 8v4 M12 16v0.01"
+                                     scaleX="0.62" scaleY="0.62" styleClass="icon-svg, icon-svg-red"/>
+                        </Group>
+                    </StackPane>
+                </graphic>
+            </Label>
 
             <Region VBox.vgrow="ALWAYS"/>
 
-            <Button fx:id="btnQuickThuPhi" maxWidth="Infinity" styleClass="btn-primary" text="+ Ghi nhận thu phí"/>
+            <Button fx:id="btnQuickThuPhi" maxWidth="Infinity" styleClass="btn-primary" text="Ghi nhận thu phí">
+                <graphic>
+                    <StackPane maxHeight="15.0" maxWidth="15.0" minHeight="15.0" minWidth="15.0" prefHeight="15.0" prefWidth="15.0">
+                        <Group>
+                            <SVGPath content="M12 5v14 M5 12h14" scaleX="0.62" scaleY="0.62" styleClass="icon-svg, icon-svg-white"/>
+                        </Group>
+                    </StackPane>
+                </graphic>
+            </Button>
 
             <HBox spacing="10.0">
-                <Button fx:id="btnQuickDuyetTaiKhoan" HBox.hgrow="ALWAYS" maxWidth="Infinity" styleClass="btn-dark" text="Phê duyệt tài khoản"/>
-                <Button fx:id="btnQuickCongNo" HBox.hgrow="ALWAYS" maxWidth="Infinity" styleClass="btn-outline" text="Xem công nợ"/>
+                <Button fx:id="btnQuickDuyetTaiKhoan" HBox.hgrow="ALWAYS" maxWidth="Infinity" styleClass="btn-dark" text="Phê duyệt tài khoản">
+                    <graphic>
+                        <StackPane maxHeight="14.0" maxWidth="14.0" minHeight="14.0" minWidth="14.0" prefHeight="14.0" prefWidth="14.0">
+                            <Group>
+                                <SVGPath content="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"
+                                         scaleX="0.58" scaleY="0.58" styleClass="icon-svg, icon-svg-white"/>
+                            </Group>
+                        </StackPane>
+                    </graphic>
+                </Button>
+                <Button fx:id="btnQuickCongNo" HBox.hgrow="ALWAYS" maxWidth="Infinity" styleClass="btn-outline" text="Xem công nợ">
+                    <graphic>
+                        <StackPane maxHeight="14.0" maxWidth="14.0" minHeight="14.0" minWidth="14.0" prefHeight="14.0" prefWidth="14.0">
+                            <Group>
+                                <SVGPath content="M12 2a10 10 0 1 0 0 20 10 10 0 1 0 0-20z M12 8v4 M12 16v0.01"
+                                         scaleX="0.58" scaleY="0.58" styleClass="icon-svg, icon-svg-slate"/>
+                            </Group>
+                        </StackPane>
+                    </graphic>
+                </Button>
             </HBox>
         </VBox>
     </GridPane>
@@ -159,8 +226,26 @@
                 <Label styleClass="caption" text="Các biên lai thu tiền mới nhất được ghi nhận trong kỳ"/>
             </VBox>
             <Region HBox.hgrow="ALWAYS"/>
-            <Button fx:id="btnQuickTraCuu" styleClass="btn-outline, btn-sm" text="Tra cứu biên lai"/>
-            <Button fx:id="btnQuickExport" styleClass="btn-success, btn-sm" text="Xuất Excel"/>
+            <Button fx:id="btnQuickTraCuu" styleClass="btn-outline, btn-sm" text="Tra cứu biên lai">
+                <graphic>
+                    <StackPane maxHeight="14.0" maxWidth="14.0" minHeight="14.0" minWidth="14.0" prefHeight="14.0" prefWidth="14.0">
+                        <Group>
+                            <SVGPath content="M11 3a8 8 0 1 0 0 16 8 8 0 1 0 0-16z M21 21l-4.35-4.35"
+                                     scaleX="0.56" scaleY="0.56" styleClass="icon-svg, icon-svg-slate"/>
+                        </Group>
+                    </StackPane>
+                </graphic>
+            </Button>
+            <Button fx:id="btnQuickExport" styleClass="btn-success, btn-sm" text="Xuất Excel (.xlsx)">
+                <graphic>
+                    <StackPane maxHeight="14.0" maxWidth="14.0" minHeight="14.0" minWidth="14.0" prefHeight="14.0" prefWidth="14.0">
+                        <Group>
+                            <SVGPath content="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4 M7 10l5 5 5-5 M12 15V3"
+                                     scaleX="0.56" scaleY="0.56" styleClass="icon-svg, icon-svg-white"/>
+                        </Group>
+                    </StackPane>
+                </graphic>
+            </Button>
         </HBox>
 
         <TableView fx:id="tblGiaoDichGanDay" prefHeight="258.0">

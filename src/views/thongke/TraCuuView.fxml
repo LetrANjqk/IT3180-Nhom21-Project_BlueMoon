@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import javafx.scene.Group?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.Label?>
@@ -10,7 +11,9 @@
 <?import javafx.scene.control.TextField?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
+<?import javafx.scene.shape.SVGPath?>
 
 <!--
   SC12 / UC13 - Tra cứu và tìm kiếm đa tiêu chí (NFR-005 <= 2s)
@@ -25,48 +28,84 @@
     <HBox alignment="CENTER_LEFT" spacing="10.0">
         <Label styleClass="h2-dark" text="Tra cứu đa tiêu chí theo đối tượng"/>
         <Region HBox.hgrow="ALWAYS"/>
-        <Label fx:id="lblQueryTime" styleClass="badge-success" text="Phản hồi: -- ms (≤ 2s — NFR-005)"/>
+        <Label fx:id="lblQueryTime" graphicTextGap="6.0" styleClass="badge-success" text="Phản hồi: -- ms">
+            <graphic>
+                <StackPane maxHeight="13.0" maxWidth="13.0" minHeight="13.0" minWidth="13.0" prefHeight="13.0" prefWidth="13.0">
+                    <Group>
+                        <SVGPath content="M12 2a10 10 0 1 0 0 20 10 10 0 1 0 0-20z M12 6v6l4 2"
+                                 scaleX="0.52" scaleY="0.52" styleClass="icon-svg, icon-svg-green"/>
+                    </Group>
+                </StackPane>
+            </graphic>
+        </Label>
     </HBox>
 
     <!-- 3 Tab tra cứu độc lập kèm bộ lọc riêng theo từng tab -->
     <TabPane fx:id="tabPaneTraCuu" tabClosingPolicy="UNAVAILABLE" VBox.vgrow="ALWAYS">
         <tabs>
             <!-- TAB 1: HỘ GIA ĐÌNH -->
-            <Tab fx:id="tabHoGiaDinh" text="Tab 1: Hộ gia đình">
+            <Tab fx:id="tabHoGiaDinh" text="Hộ gia đình">
                 <VBox spacing="14.0" style="-fx-padding: 14 0 0 0;">
                     <HBox alignment="BOTTOM_LEFT" spacing="10.0" styleClass="card">
                         <VBox spacing="5.0" HBox.hgrow="ALWAYS">
-                            <Label styleClass="field-label" text="Từ khóa (Mã căn hộ / Chủ hộ / SĐT)"/>
+                            <Label styleClass="field-label" text="Từ khóa (Không phân biệt hoa thường / dấu tiếng Việt)"/>
                             <TextField fx:id="txtKeywordHoKhau" maxWidth="Infinity" onAction="#onSearchHoKhau"
-                                       promptText="Ví dụ: Nguyễn Văn An, P0601..." styleClass="form-input"/>
+                                       promptText="Ví dụ: Nguyễn Văn An / P0601..." styleClass="form-input"/>
                         </VBox>
-                        <VBox minWidth="145.0" prefWidth="165.0" spacing="5.0">
+                        <VBox minWidth="125.0" prefWidth="140.0" spacing="5.0">
                             <Label styleClass="field-label" text="Kỳ thu"/>
                             <ComboBox fx:id="cbKyThuHoKhau" maxWidth="Infinity" styleClass="form-input"/>
                         </VBox>
-                        <VBox minWidth="165.0" prefWidth="185.0" spacing="5.0">
+                        <VBox minWidth="145.0" prefWidth="165.0" spacing="5.0">
                             <Label styleClass="field-label" text="Khoản thu"/>
                             <ComboBox fx:id="cbKhoanThuHoKhau" maxWidth="Infinity" styleClass="form-input"/>
                         </VBox>
-                        <VBox minWidth="135.0" prefWidth="150.0" spacing="5.0">
+                        <VBox minWidth="125.0" prefWidth="140.0" spacing="5.0">
                             <Label styleClass="field-label" text="Trạng thái nộp"/>
                             <ComboBox fx:id="cbTrangThaiHoKhau" maxWidth="Infinity" styleClass="form-input"/>
                         </VBox>
-                        <Button fx:id="btnSearchHoKhau" minWidth="92.0" onAction="#onSearchHoKhau"
-                                styleClass="btn-primary" text="Tìm kiếm"/>
-                        <Button fx:id="btnResetHoKhau" minWidth="76.0" onAction="#onResetHoKhau"
-                                styleClass="btn-outline" text="Xóa lọc"/>
+                        <Button fx:id="btnSearchHoKhau" minWidth="-Infinity" onAction="#onSearchHoKhau"
+                                styleClass="btn-primary" text="Tìm kiếm">
+                            <graphic>
+                                <StackPane maxHeight="15.0" maxWidth="15.0" minHeight="15.0" minWidth="15.0" prefHeight="15.0" prefWidth="15.0">
+                                    <Group>
+                                        <SVGPath content="M11 3a8 8 0 1 0 0 16 8 8 0 1 0 0-16z M21 21l-4.35-4.35"
+                                                 scaleX="0.60" scaleY="0.60" styleClass="icon-svg, icon-svg-white"/>
+                                    </Group>
+                                </StackPane>
+                            </graphic>
+                        </Button>
+                        <Button fx:id="btnResetHoKhau" minWidth="-Infinity" onAction="#onResetHoKhau"
+                                styleClass="btn-outline" text="Xóa lọc">
+                            <graphic>
+                                <StackPane maxHeight="14.0" maxWidth="14.0" minHeight="14.0" minWidth="14.0" prefHeight="14.0" prefWidth="14.0">
+                                    <Group>
+                                        <SVGPath content="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8 M3 3v5h5 M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16 M16 16h5v5"
+                                                 scaleX="0.56" scaleY="0.56" styleClass="icon-svg, icon-svg-slate"/>
+                                    </Group>
+                                </StackPane>
+                            </graphic>
+                        </Button>
                     </HBox>
 
                     <VBox styleClass="table-card" VBox.vgrow="ALWAYS">
                         <HBox alignment="CENTER_LEFT" spacing="10.0" styleClass="table-card-header">
                             <VBox spacing="2.0">
                                 <Label fx:id="lblResultHoKhauTitle" styleClass="h2-dark" text="Kết quả tra cứu Hộ gia đình"/>
-                                <Label styleClass="caption" text="Truy vấn tối ưu bằng Index MySQL trên ma_can_ho, ten_chu_ho và trang_thai"/>
+                                <Label styleClass="caption" text="Hiển thị danh sách hộ gia đình khớp điều kiện tìm kiếm"/>
                             </VBox>
                             <Region HBox.hgrow="ALWAYS"/>
                             <Button fx:id="btnExportHoKhauExcel" onAction="#onExportTraCuuExcel"
-                                    styleClass="btn-success, btn-sm" text="Xuất kết quả (.xlsx)"/>
+                                    styleClass="btn-success, btn-sm" text="Xuất kết quả (.xlsx)">
+                                <graphic>
+                                    <StackPane maxHeight="14.0" maxWidth="14.0" minHeight="14.0" minWidth="14.0" prefHeight="14.0" prefWidth="14.0">
+                                        <Group>
+                                            <SVGPath content="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4 M7 10l5 5 5-5 M12 15V3"
+                                                     scaleX="0.55" scaleY="0.55" styleClass="icon-svg, icon-svg-white"/>
+                                        </Group>
+                                    </StackPane>
+                                </graphic>
+                            </Button>
                         </HBox>
 
                         <TableView fx:id="tblTraCuuHoKhau" minHeight="280.0" prefHeight="360.0" VBox.vgrow="ALWAYS">
@@ -94,7 +133,7 @@
             </Tab>
 
             <!-- TAB 2: NHÂN KHẨU (Ẩn đối với vai trò THU_QUY theo NFR-006) -->
-            <Tab fx:id="tabNhanKhau" text="Tab 2: Nhân khẩu">
+            <Tab fx:id="tabNhanKhau" text="Nhân khẩu">
                 <VBox spacing="14.0" style="-fx-padding: 14 0 0 0;">
                     <HBox alignment="BOTTOM_LEFT" spacing="10.0" styleClass="card">
                         <VBox spacing="5.0" HBox.hgrow="ALWAYS">
@@ -110,21 +149,48 @@
                             <Label styleClass="field-label" text="Giới tính"/>
                             <ComboBox fx:id="cbGioiTinhNhanKhau" maxWidth="Infinity" styleClass="form-input"/>
                         </VBox>
-                        <Button fx:id="btnSearchNhanKhau" minWidth="92.0" onAction="#onSearchNhanKhau"
-                                styleClass="btn-primary" text="Tìm kiếm"/>
-                        <Button fx:id="btnResetNhanKhau" minWidth="76.0" onAction="#onResetNhanKhau"
-                                styleClass="btn-outline" text="Xóa lọc"/>
+                        <Button fx:id="btnSearchNhanKhau" minWidth="-Infinity" onAction="#onSearchNhanKhau"
+                                styleClass="btn-primary" text="Tìm kiếm">
+                            <graphic>
+                                <StackPane maxHeight="15.0" maxWidth="15.0" minHeight="15.0" minWidth="15.0" prefHeight="15.0" prefWidth="15.0">
+                                    <Group>
+                                        <SVGPath content="M11 3a8 8 0 1 0 0 16 8 8 0 1 0 0-16z M21 21l-4.35-4.35"
+                                                 scaleX="0.60" scaleY="0.60" styleClass="icon-svg, icon-svg-white"/>
+                                    </Group>
+                                </StackPane>
+                            </graphic>
+                        </Button>
+                        <Button fx:id="btnResetNhanKhau" minWidth="-Infinity" onAction="#onResetNhanKhau"
+                                styleClass="btn-outline" text="Xóa lọc">
+                            <graphic>
+                                <StackPane maxHeight="14.0" maxWidth="14.0" minHeight="14.0" minWidth="14.0" prefHeight="14.0" prefWidth="14.0">
+                                    <Group>
+                                        <SVGPath content="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8 M3 3v5h5 M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16 M16 16h5v5"
+                                                 scaleX="0.56" scaleY="0.56" styleClass="icon-svg, icon-svg-slate"/>
+                                    </Group>
+                                </StackPane>
+                            </graphic>
+                        </Button>
                     </HBox>
 
                     <VBox styleClass="table-card" VBox.vgrow="ALWAYS">
                         <HBox alignment="CENTER_LEFT" spacing="10.0" styleClass="table-card-header">
                             <VBox spacing="2.0">
                                 <Label fx:id="lblResultNhanKhauTitle" styleClass="h2-dark" text="Kết quả tra cứu Nhân khẩu"/>
-                                <Label styleClass="caption" text="Chỉ hiển thị đối với Trưởng BQT và Thành viên BQT (ẩn hoàn toàn với Thủ quỹ)"/>
+                                <Label styleClass="caption" text="Hiển thị danh sách nhân khẩu khớp điều kiện tìm kiếm"/>
                             </VBox>
                             <Region HBox.hgrow="ALWAYS"/>
                             <Button fx:id="btnExportNhanKhauExcel" onAction="#onExportTraCuuExcel"
-                                    styleClass="btn-success, btn-sm" text="Xuất kết quả (.xlsx)"/>
+                                    styleClass="btn-success, btn-sm" text="Xuất kết quả (.xlsx)">
+                                <graphic>
+                                    <StackPane maxHeight="14.0" maxWidth="14.0" minHeight="14.0" minWidth="14.0" prefHeight="14.0" prefWidth="14.0">
+                                        <Group>
+                                            <SVGPath content="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4 M7 10l5 5 5-5 M12 15V3"
+                                                     scaleX="0.55" scaleY="0.55" styleClass="icon-svg, icon-svg-white"/>
+                                        </Group>
+                                    </StackPane>
+                                </graphic>
+                            </Button>
                         </HBox>
 
                         <TableView fx:id="tblTraCuuNhanKhau" minHeight="280.0" prefHeight="360.0" VBox.vgrow="ALWAYS">
@@ -145,14 +211,14 @@
                         <HBox alignment="CENTER_LEFT" styleClass="table-card-footer">
                             <Label fx:id="lblFooterNhanKhau" styleClass="caption" text="Hiển thị kết quả tra cứu nhân khẩu"/>
                             <Region HBox.hgrow="ALWAYS"/>
-                            <Label styleClass="caption" text="Bảo mật dữ liệu cá nhân theo NFR-006"/>
+                            <Label styleClass="caption" text="Dữ liệu nhân khẩu cư trú"/>
                         </HBox>
                     </VBox>
                 </VBox>
             </Tab>
 
             <!-- TAB 3: PHIẾU THU / BIÊN LAI -->
-            <Tab fx:id="tabPhieuThu" text="Tab 3: Phiếu thu / Biên lai">
+            <Tab fx:id="tabPhieuThu" text="Phiếu thu / Biên lai">
                 <VBox spacing="14.0" style="-fx-padding: 14 0 0 0;">
                     <HBox alignment="BOTTOM_LEFT" spacing="10.0" styleClass="card">
                         <VBox spacing="5.0" HBox.hgrow="ALWAYS">
@@ -160,33 +226,60 @@
                             <TextField fx:id="txtKeywordBienLai" maxWidth="Infinity" onAction="#onSearchBienLai"
                                        promptText="Ví dụ: BL-202611-0015, P1804..." styleClass="form-input"/>
                         </VBox>
-                        <VBox minWidth="145.0" prefWidth="165.0" spacing="5.0">
+                        <VBox minWidth="125.0" prefWidth="140.0" spacing="5.0">
                             <Label styleClass="field-label" text="Kỳ thu"/>
                             <ComboBox fx:id="cbKyThuBienLai" maxWidth="Infinity" styleClass="form-input"/>
                         </VBox>
-                        <VBox minWidth="165.0" prefWidth="185.0" spacing="5.0">
+                        <VBox minWidth="145.0" prefWidth="165.0" spacing="5.0">
                             <Label styleClass="field-label" text="Khoản thu"/>
                             <ComboBox fx:id="cbKhoanThuBienLai" maxWidth="Infinity" styleClass="form-input"/>
                         </VBox>
-                        <VBox minWidth="135.0" prefWidth="150.0" spacing="5.0">
+                        <VBox minWidth="125.0" prefWidth="140.0" spacing="5.0">
                             <Label styleClass="field-label" text="Trạng thái biên lai"/>
                             <ComboBox fx:id="cbTrangThaiBienLai" maxWidth="Infinity" styleClass="form-input"/>
                         </VBox>
-                        <Button fx:id="btnSearchBienLai" minWidth="92.0" onAction="#onSearchBienLai"
-                                styleClass="btn-primary" text="Tìm kiếm"/>
-                        <Button fx:id="btnResetBienLai" minWidth="76.0" onAction="#onResetBienLai"
-                                styleClass="btn-outline" text="Xóa lọc"/>
+                        <Button fx:id="btnSearchBienLai" minWidth="-Infinity" onAction="#onSearchBienLai"
+                                styleClass="btn-primary" text="Tìm kiếm">
+                            <graphic>
+                                <StackPane maxHeight="15.0" maxWidth="15.0" minHeight="15.0" minWidth="15.0" prefHeight="15.0" prefWidth="15.0">
+                                    <Group>
+                                        <SVGPath content="M11 3a8 8 0 1 0 0 16 8 8 0 1 0 0-16z M21 21l-4.35-4.35"
+                                                 scaleX="0.60" scaleY="0.60" styleClass="icon-svg, icon-svg-white"/>
+                                    </Group>
+                                </StackPane>
+                            </graphic>
+                        </Button>
+                        <Button fx:id="btnResetBienLai" minWidth="-Infinity" onAction="#onResetBienLai"
+                                styleClass="btn-outline" text="Xóa lọc">
+                            <graphic>
+                                <StackPane maxHeight="14.0" maxWidth="14.0" minHeight="14.0" minWidth="14.0" prefHeight="14.0" prefWidth="14.0">
+                                    <Group>
+                                        <SVGPath content="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8 M3 3v5h5 M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16 M16 16h5v5"
+                                                 scaleX="0.56" scaleY="0.56" styleClass="icon-svg, icon-svg-slate"/>
+                                    </Group>
+                                </StackPane>
+                            </graphic>
+                        </Button>
                     </HBox>
 
                     <VBox styleClass="table-card" VBox.vgrow="ALWAYS">
                         <HBox alignment="CENTER_LEFT" spacing="10.0" styleClass="table-card-header">
                             <VBox spacing="2.0">
                                 <Label fx:id="lblResultBienLaiTitle" styleClass="h2-dark" text="Kết quả tra cứu Phiếu thu / Biên lai"/>
-                                <Label styleClass="caption" text="Bao gồm biên lai Hợp lệ (HOP_LE) và biên lai Đã hủy (DA_HUY) để đối chiếu"/>
+                                <Label styleClass="caption" text="Bao gồm biên lai Hợp lệ và biên lai Đã hủy để đối chiếu"/>
                             </VBox>
                             <Region HBox.hgrow="ALWAYS"/>
                             <Button fx:id="btnExportBienLaiExcel" onAction="#onExportTraCuuExcel"
-                                    styleClass="btn-success, btn-sm" text="Xuất kết quả (.xlsx)"/>
+                                    styleClass="btn-success, btn-sm" text="Xuất kết quả (.xlsx)">
+                                <graphic>
+                                    <StackPane maxHeight="14.0" maxWidth="14.0" minHeight="14.0" minWidth="14.0" prefHeight="14.0" prefWidth="14.0">
+                                        <Group>
+                                            <SVGPath content="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4 M7 10l5 5 5-5 M12 15V3"
+                                                     scaleX="0.55" scaleY="0.55" styleClass="icon-svg, icon-svg-white"/>
+                                        </Group>
+                                    </StackPane>
+                                </graphic>
+                            </Button>
                         </HBox>
 
                         <TableView fx:id="tblTraCuuBienLai" minHeight="280.0" prefHeight="360.0" VBox.vgrow="ALWAYS">
@@ -214,8 +307,4 @@
             </Tab>
         </tabs>
     </TabPane>
-
-    <!-- Ghi chú phân quyền NFR-006 -->
-    <Label maxWidth="Infinity" styleClass="alert-info" wrapText="true"
-           text="Phân quyền bảo mật dữ liệu (NFR-006): Tài khoản vai trò THU_QUY khi vào màn hình Tra cứu sẽ tự động bị ẩn Tab 2: Nhân khẩu và không thể xem thông tin nhân thân chi tiết (CCCD, ngày sinh, nghề nghiệp)."/>
 </VBox>
