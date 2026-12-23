@@ -140,7 +140,7 @@
                 </StackPane>
             </HBox>
             <Label fx:id="lblSoHoHoanThanh" styleClass="kpi-value-green" text="0 hộ"/>
-            <Label styleClass="kpi-sub" text="Đã nộp đủ cả 2 khoản bắt buộc"/>
+            <Label styleClass="kpi-sub" text="Đã nộp đủ tất cả khoản bắt buộc"/>
         </VBox>
 
         <VBox spacing="6.0" styleClass="kpi-card" GridPane.columnIndex="3">

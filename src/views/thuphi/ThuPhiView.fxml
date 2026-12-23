@@ -112,7 +112,7 @@
                                styleClass="form-input"/>
                 </VBox>
                 <Button fx:id="btnGhiNhanNop" minWidth="205.0" onAction="#onGhiNhanNop" styleClass="btn-primary"
-                        text="Lưu khoản nộp &amp; In biên lai">
+                        text="Lưu khoản nộp">
                     <graphic>
                         <StackPane maxHeight="15.0" maxWidth="15.0" minHeight="15.0" minWidth="15.0" prefHeight="15.0" prefWidth="15.0">
                             <Group>

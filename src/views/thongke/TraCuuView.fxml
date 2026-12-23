@@ -52,19 +52,19 @@
                             <TextField fx:id="txtKeywordHoKhau" maxWidth="Infinity" onAction="#onSearchHoKhau"
                                        promptText="Ví dụ: Nguyễn Văn An / P0601..." styleClass="form-input"/>
                         </VBox>
-                        <VBox minWidth="145.0" prefWidth="165.0" spacing="5.0">
+                        <VBox minWidth="125.0" prefWidth="140.0" spacing="5.0">
                             <Label styleClass="field-label" text="Kỳ thu"/>
                             <ComboBox fx:id="cbKyThuHoKhau" maxWidth="Infinity" styleClass="form-input"/>
                         </VBox>
-                        <VBox minWidth="165.0" prefWidth="185.0" spacing="5.0">
+                        <VBox minWidth="145.0" prefWidth="165.0" spacing="5.0">
                             <Label styleClass="field-label" text="Khoản thu"/>
                             <ComboBox fx:id="cbKhoanThuHoKhau" maxWidth="Infinity" styleClass="form-input"/>
                         </VBox>
-                        <VBox minWidth="135.0" prefWidth="150.0" spacing="5.0">
+                        <VBox minWidth="125.0" prefWidth="140.0" spacing="5.0">
                             <Label styleClass="field-label" text="Trạng thái nộp"/>
                             <ComboBox fx:id="cbTrangThaiHoKhau" maxWidth="Infinity" styleClass="form-input"/>
                         </VBox>
-                        <Button fx:id="btnSearchHoKhau" minWidth="104.0" onAction="#onSearchHoKhau"
+                        <Button fx:id="btnSearchHoKhau" minWidth="-Infinity" onAction="#onSearchHoKhau"
                                 styleClass="btn-primary" text="Tìm kiếm">
                             <graphic>
                                 <StackPane maxHeight="15.0" maxWidth="15.0" minHeight="15.0" minWidth="15.0" prefHeight="15.0" prefWidth="15.0">
@@ -75,7 +75,7 @@
                                 </StackPane>
                             </graphic>
                         </Button>
-                        <Button fx:id="btnResetHoKhau" minWidth="92.0" onAction="#onResetHoKhau"
+                        <Button fx:id="btnResetHoKhau" minWidth="-Infinity" onAction="#onResetHoKhau"
                                 styleClass="btn-outline" text="Xóa lọc">
                             <graphic>
                                 <StackPane maxHeight="14.0" maxWidth="14.0" minHeight="14.0" minWidth="14.0" prefHeight="14.0" prefWidth="14.0">
@@ -149,7 +149,7 @@
                             <Label styleClass="field-label" text="Giới tính"/>
                             <ComboBox fx:id="cbGioiTinhNhanKhau" maxWidth="Infinity" styleClass="form-input"/>
                         </VBox>
-                        <Button fx:id="btnSearchNhanKhau" minWidth="104.0" onAction="#onSearchNhanKhau"
+                        <Button fx:id="btnSearchNhanKhau" minWidth="-Infinity" onAction="#onSearchNhanKhau"
                                 styleClass="btn-primary" text="Tìm kiếm">
                             <graphic>
                                 <StackPane maxHeight="15.0" maxWidth="15.0" minHeight="15.0" minWidth="15.0" prefHeight="15.0" prefWidth="15.0">
@@ -160,7 +160,7 @@
                                 </StackPane>
                             </graphic>
                         </Button>
-                        <Button fx:id="btnResetNhanKhau" minWidth="92.0" onAction="#onResetNhanKhau"
+                        <Button fx:id="btnResetNhanKhau" minWidth="-Infinity" onAction="#onResetNhanKhau"
                                 styleClass="btn-outline" text="Xóa lọc">
                             <graphic>
                                 <StackPane maxHeight="14.0" maxWidth="14.0" minHeight="14.0" minWidth="14.0" prefHeight="14.0" prefWidth="14.0">
@@ -226,19 +226,19 @@
                             <TextField fx:id="txtKeywordBienLai" maxWidth="Infinity" onAction="#onSearchBienLai"
                                        promptText="Ví dụ: BL-202611-0015, P1804..." styleClass="form-input"/>
                         </VBox>
-                        <VBox minWidth="145.0" prefWidth="165.0" spacing="5.0">
+                        <VBox minWidth="125.0" prefWidth="140.0" spacing="5.0">
                             <Label styleClass="field-label" text="Kỳ thu"/>
                             <ComboBox fx:id="cbKyThuBienLai" maxWidth="Infinity" styleClass="form-input"/>
                         </VBox>
-                        <VBox minWidth="165.0" prefWidth="185.0" spacing="5.0">
+                        <VBox minWidth="145.0" prefWidth="165.0" spacing="5.0">
                             <Label styleClass="field-label" text="Khoản thu"/>
                             <ComboBox fx:id="cbKhoanThuBienLai" maxWidth="Infinity" styleClass="form-input"/>
                         </VBox>
-                        <VBox minWidth="135.0" prefWidth="150.0" spacing="5.0">
+                        <VBox minWidth="125.0" prefWidth="140.0" spacing="5.0">
                             <Label styleClass="field-label" text="Trạng thái biên lai"/>
                             <ComboBox fx:id="cbTrangThaiBienLai" maxWidth="Infinity" styleClass="form-input"/>
                         </VBox>
-                        <Button fx:id="btnSearchBienLai" minWidth="104.0" onAction="#onSearchBienLai"
+                        <Button fx:id="btnSearchBienLai" minWidth="-Infinity" onAction="#onSearchBienLai"
                                 styleClass="btn-primary" text="Tìm kiếm">
                             <graphic>
                                 <StackPane maxHeight="15.0" maxWidth="15.0" minHeight="15.0" minWidth="15.0" prefHeight="15.0" prefWidth="15.0">
@@ -249,7 +249,7 @@
                                 </StackPane>
                             </graphic>
                         </Button>
-                        <Button fx:id="btnResetBienLai" minWidth="92.0" onAction="#onResetBienLai"
+                        <Button fx:id="btnResetBienLai" minWidth="-Infinity" onAction="#onResetBienLai"
                                 styleClass="btn-outline" text="Xóa lọc">
                             <graphic>
                                 <StackPane maxHeight="14.0" maxWidth="14.0" minHeight="14.0" minWidth="14.0" prefHeight="14.0" prefWidth="14.0">
