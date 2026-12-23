@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import javafx.scene.Group?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.PasswordField?>
@@ -9,7 +10,9 @@
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.RowConstraints?>
+<?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
+<?import javafx.scene.shape.SVGPath?>
 
 <VBox spacing="18.0" styleClass="page-container" stylesheets="@../../application/application.css"
       xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
@@ -47,7 +50,15 @@
         <!-- Left Card: Profile Info -->
         <VBox spacing="14.0" styleClass="card" GridPane.columnIndex="0">
             <VBox spacing="2.0" style="-fx-border-color: transparent transparent #F1F5F9 transparent; -fx-border-width: 0 0 1 0; -fx-padding: 0 0 10 0;">
-                <Label styleClass="h2" text="Thông tin hồ sơ cá nhân"/>
+                <HBox alignment="CENTER_LEFT" spacing="8.0">
+                    <StackPane maxHeight="16.0" maxWidth="16.0" minHeight="16.0" minWidth="16.0" prefHeight="16.0" prefWidth="16.0">
+                        <Group>
+                            <SVGPath content="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2 M12 7a4 4 0 1 0 0.01 0"
+                                     scaleX="0.66" scaleY="0.66" styleClass="icon-svg, icon-svg-navy"/>
+                        </Group>
+                    </StackPane>
+                    <Label styleClass="h2" text="Thông tin hồ sơ cá nhân"/>
+                </HBox>
                 <Label styleClass="caption" text="Cập nhật họ tên, số điện thoại và email liên hệ"/>
             </VBox>
 
@@ -83,16 +94,24 @@
             </GridPane>
 
             <VBox spacing="5.0">
-                <Label styleClass="field-label" text="Chức vụ trong BQT (Chỉ đọc)"/>
+                <Label styleClass="field-label" text="Chức vụ trong BQT"/>
                 <TextField fx:id="txtChucVu" editable="false" styleClass="form-input-readonly" text="Thành viên Ban quản trị"/>
-                <Label styleClass="caption" text="Chỉ đọc theo SRS UC03 — chỉ cho phép cập nhật họ tên, SĐT và email"/>
+                <Label styleClass="caption" text="Chỉ Trưởng Ban Quản Trị mới có quyền điều chỉnh chức vụ"/>
             </VBox>
 
             <Label fx:id="lblProfileMessage" managed="false" maxWidth="Infinity" styleClass="alert-success"
                    visible="false" wrapText="true"/>
 
             <HBox spacing="10.0">
-                <Button fx:id="btnSaveProfile" styleClass="btn-primary" text="Lưu thông tin cá nhân"/>
+                <Button fx:id="btnSaveProfile" styleClass="btn-primary" text="Lưu thông tin cá nhân">
+                    <graphic>
+                        <StackPane maxHeight="15.0" maxWidth="15.0" minHeight="15.0" minWidth="15.0" prefHeight="15.0" prefWidth="15.0">
+                            <Group>
+                                <SVGPath content="M20 6L9 17l-5-5" scaleX="0.62" scaleY="0.62" styleClass="icon-svg, icon-svg-white"/>
+                            </Group>
+                        </StackPane>
+                    </graphic>
+                </Button>
                 <Button fx:id="btnResetProfile" styleClass="btn-outline" text="Hủy thay đổi"/>
             </HBox>
         </VBox>
@@ -100,7 +119,15 @@
         <!-- Right Card: Change Password -->
         <VBox spacing="14.0" styleClass="card" GridPane.columnIndex="1">
             <VBox spacing="2.0" style="-fx-border-color: transparent transparent #F1F5F9 transparent; -fx-border-width: 0 0 1 0; -fx-padding: 0 0 10 0;">
-                <Label styleClass="h2" text="Đổi mật khẩu đăng nhập"/>
+                <HBox alignment="CENTER_LEFT" spacing="8.0">
+                    <StackPane maxHeight="16.0" maxWidth="16.0" minHeight="16.0" minWidth="16.0" prefHeight="16.0" prefWidth="16.0">
+                        <Group>
+                            <SVGPath content="M5 11h14a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2z M7 11V7a5 5 0 0 1 10 0v4"
+                                     scaleX="0.64" scaleY="0.64" styleClass="icon-svg, icon-svg-navy"/>
+                        </Group>
+                    </StackPane>
+                    <Label styleClass="h2" text="Đổi mật khẩu đăng nhập"/>
+                </HBox>
                 <Label styleClass="caption" text="Khuyến nghị thay đổi mật khẩu định kỳ để bảo vệ tài khoản"/>
             </VBox>
 
@@ -123,7 +150,16 @@
             <Label fx:id="lblPasswordMessage" managed="false" maxWidth="Infinity" styleClass="alert-success"
                    visible="false" wrapText="true"/>
 
-            <Button fx:id="btnChangePassword" styleClass="btn-dark" text="Cập nhật mật khẩu"/>
+            <Button fx:id="btnChangePassword" styleClass="btn-dark" text="Cập nhật mật khẩu">
+                <graphic>
+                    <StackPane maxHeight="15.0" maxWidth="15.0" minHeight="15.0" minWidth="15.0" prefHeight="15.0" prefWidth="15.0">
+                        <Group>
+                            <SVGPath content="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"
+                                     scaleX="0.62" scaleY="0.62" styleClass="icon-svg, icon-svg-white"/>
+                        </Group>
+                    </StackPane>
+                </graphic>
+            </Button>
         </VBox>
     </GridPane>
 </VBox>

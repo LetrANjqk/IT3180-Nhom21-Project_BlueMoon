@@ -240,6 +240,7 @@
     -fx-background-radius: 8px;
     -fx-cursor: hand;
     -fx-max-width: Infinity;
+    -fx-graphic-text-gap: 10px;
 }
 
 .nav-btn:hover {
@@ -257,6 +258,7 @@
     -fx-background-radius: 8px;
     -fx-cursor: hand;
     -fx-max-width: Infinity;
+    -fx-graphic-text-gap: 10px;
     -fx-effect: dropshadow(gaussian, rgba(37, 99, 235, 0.38), 8, 0, 0, 2);
 }
 
@@ -842,4 +844,142 @@
 
 .center-col {
     -fx-alignment: CENTER;
+}
+
+/* ==================== VECTOR ICONS (SVGPath) ==================== */
+.icon-svg {
+    -fx-fill: transparent;
+    -fx-stroke-width: 1.9;
+    -fx-stroke-line-cap: round;
+    -fx-stroke-line-join: round;
+}
+
+.icon-svg-white {
+    -fx-stroke: #FFFFFF;
+}
+
+.icon-svg-sidebar {
+    -fx-stroke: rgba(226, 232, 240, 0.85);
+}
+
+.nav-btn:hover .icon-svg-sidebar,
+.nav-btn-active .icon-svg-sidebar {
+    -fx-stroke: #FFFFFF;
+}
+
+.icon-svg-blue {
+    -fx-stroke: #2563EB;
+}
+
+.icon-svg-teal {
+    -fx-stroke: #0369A1;
+}
+
+.icon-svg-green {
+    -fx-stroke: #16A34A;
+}
+
+.icon-svg-red {
+    -fx-stroke: #DC2626;
+}
+
+.icon-svg-amber {
+    -fx-stroke: #D97706;
+}
+
+.icon-svg-navy {
+    -fx-stroke: #1F4E78;
+}
+
+.icon-svg-slate {
+    -fx-stroke: #334155;
+}
+
+.icon-svg-muted {
+    -fx-stroke: #64748B;
+}
+
+.icon-svg-light-blue {
+    -fx-stroke: #93C5FD;
+}
+
+.btn-primary,
+.btn-dark,
+.btn-success,
+.btn-danger,
+.btn-outline,
+.btn-danger-outline {
+    -fx-graphic-text-gap: 7px;
+}
+
+.kpi-icon-amber {
+    -fx-background-color: #FEF3C7;
+    -fx-text-fill: #D97706;
+    -fx-background-radius: 8px;
+    -fx-min-width: 32px; -fx-min-height: 32px;
+    -fx-max-width: 32px; -fx-max-height: 32px;
+    -fx-alignment: CENTER;
+}
+
+.kpi-icon-navy {
+    -fx-background-color: #E2E8F0;
+    -fx-text-fill: #1F4E78;
+    -fx-background-radius: 8px;
+    -fx-min-width: 32px; -fx-min-height: 32px;
+    -fx-max-width: 32px; -fx-max-height: 32px;
+    -fx-alignment: CENTER;
+}
+
+.kpi-value-amber {
+    -fx-font-size: 24px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #D97706;
+}
+
+.kpi-value-navy {
+    -fx-font-size: 24px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #1F4E78;
+}
+
+.kpi-value-dark {
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #0F172A;
+}
+
+/* ==================== TAB PANE (FIGMA PILL STYLE) ==================== */
+.tab-pane .tab-header-area .tab-header-background {
+    -fx-background-color: #E2E8F0;
+    -fx-background-radius: 10px;
+}
+
+.tab-pane .tab-header-area {
+    -fx-padding: 4 4 4 4;
+}
+
+.tab-pane .tab {
+    -fx-background-color: transparent;
+    -fx-background-radius: 8px;
+    -fx-padding: 6 14 6 14;
+    -fx-cursor: hand;
+}
+
+.tab-pane .tab .tab-label {
+    -fx-text-fill: #475569;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+}
+
+.tab-pane .tab:selected {
+    -fx-background-color: #FFFFFF;
+    -fx-effect: dropshadow(gaussian, rgba(15, 23, 42, 0.08), 4, 0, 0, 1);
+}
+
+.tab-pane .tab:selected .tab-label {
+    -fx-text-fill: #2563EB;
+}
+
+.tab-pane:focused > .tab-header-area > .headers-region > .tab:selected .focus-indicator {
+    -fx-border-color: transparent;
 }

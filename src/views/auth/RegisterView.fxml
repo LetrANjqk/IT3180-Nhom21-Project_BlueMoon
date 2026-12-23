@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import javafx.scene.Group?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.PasswordField?>
@@ -11,6 +12,7 @@
 <?import javafx.scene.layout.RowConstraints?>
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
+<?import javafx.scene.shape.SVGPath?>
 
 <HBox prefHeight="645.0" prefWidth="1120.0" stylesheets="@../../application/application.css"
       xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
@@ -20,7 +22,10 @@
     <VBox prefWidth="390.0" minWidth="370.0" spacing="18.0" styleClass="auth-hero">
         <HBox alignment="CENTER_LEFT" spacing="12.0">
             <StackPane styleClass="brand-icon-box">
-                <Label styleClass="brand-icon-text" text="BM"/>
+                <Group>
+                    <SVGPath content="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2 M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2 M10 6h4 M10 10h4 M10 14h4 M10 18h4"
+                             scaleX="0.82" scaleY="0.82" styleClass="icon-svg, icon-svg-white"/>
+                </Group>
             </StackPane>
             <Label styleClass="auth-hero-badge" text="ĐĂNG KÝ THÀNH VIÊN"/>
         </HBox>
@@ -127,7 +132,15 @@
                    visible="false" wrapText="true"/>
 
             <HBox alignment="CENTER_LEFT" spacing="12.0">
-                <Button fx:id="btnRegister" defaultButton="true" prefWidth="190.0" styleClass="btn-primary" text="Đăng ký tài khoản"/>
+                <Button fx:id="btnRegister" defaultButton="true" prefWidth="195.0" styleClass="btn-primary" text="Đăng ký tài khoản">
+                    <graphic>
+                        <StackPane maxHeight="15.0" maxWidth="15.0" minHeight="15.0" minWidth="15.0" prefHeight="15.0" prefWidth="15.0">
+                            <Group>
+                                <SVGPath content="M20 6L9 17l-5-5" scaleX="0.62" scaleY="0.62" styleClass="icon-svg, icon-svg-white"/>
+                            </Group>
+                        </StackPane>
+                    </graphic>
+                </Button>
                 <Button fx:id="btnBackToLogin" prefWidth="165.0" styleClass="btn-outline" text="Quay lại Đăng nhập"/>
             </HBox>
         </VBox>

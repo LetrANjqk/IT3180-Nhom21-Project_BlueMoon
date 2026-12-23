@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import javafx.scene.Group?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.DatePicker?>
@@ -9,7 +10,9 @@
 <?import javafx.scene.control.TextField?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
+<?import javafx.scene.shape.SVGPath?>
 
 <!--
   SC08 / UC08 & UC09 - Danh mục Khoản thu Bắt buộc & Đợt đóng góp Tự nguyện
@@ -23,9 +26,25 @@
     <!-- Thanh thao tác nhanh & thống kê tóm tắt -->
     <HBox alignment="CENTER_LEFT" spacing="12.0" styleClass="card">
         <Button fx:id="btnNewBatBuoc" onAction="#onNewBatBuoc" styleClass="btn-primary"
-                text="+ Tạo khoản thu bắt buộc (UC08)"/>
+                text="Tạo khoản thu bắt buộc">
+            <graphic>
+                <StackPane maxHeight="15.0" maxWidth="15.0" minHeight="15.0" minWidth="15.0" prefHeight="15.0" prefWidth="15.0">
+                    <Group>
+                        <SVGPath content="M12 5v14 M5 12h14" scaleX="0.62" scaleY="0.62" styleClass="icon-svg, icon-svg-white"/>
+                    </Group>
+                </StackPane>
+            </graphic>
+        </Button>
         <Button fx:id="btnNewTuNguyen" onAction="#onNewTuNguyen" styleClass="btn-success"
-                text="+ Tạo đợt đóng góp tự nguyện (UC09)"/>
+                text="Tạo đợt đóng góp tự nguyện">
+            <graphic>
+                <StackPane maxHeight="15.0" maxWidth="15.0" minHeight="15.0" minWidth="15.0" prefHeight="15.0" prefWidth="15.0">
+                    <Group>
+                        <SVGPath content="M12 5v14 M5 12h14" scaleX="0.62" scaleY="0.62" styleClass="icon-svg, icon-svg-white"/>
+                    </Group>
+                </StackPane>
+            </graphic>
+        </Button>
         <Region HBox.hgrow="ALWAYS"/>
         <Label fx:id="lblCountBatBuoc" styleClass="badge-info" text="2 khoản bắt buộc"/>
         <Label fx:id="lblCountTuNguyen" styleClass="badge-success" text="1 quỹ tự nguyện"/>
@@ -39,7 +58,7 @@
             <HBox alignment="CENTER_LEFT" spacing="10.0" styleClass="table-card-header">
                 <VBox spacing="2.0">
                     <Label styleClass="h2-dark" text="Danh mục Khoản thu &amp; Đợt đóng góp"/>
-                    <Label styleClass="caption" text="Bấm chọn một dòng để chỉnh sửa; thay đổi đơn giá chỉ áp dụng cho các kỳ thu kế tiếp"/>
+                    <Label styleClass="caption" text="Mã khoản thu tự sinh duy nhất; chỉnh sửa đơn giá chỉ áp dụng cho các kỳ thu kế tiếp"/>
                 </VBox>
                 <Region HBox.hgrow="ALWAYS"/>
                 <Label fx:id="lblSelectedCode" styleClass="badge-neutral" text="Chưa chọn"/>
@@ -61,14 +80,22 @@
             </TableView>
 
             <VBox spacing="6.0" style="-fx-padding: 12 16 12 16; -fx-background-color: #FFFFFF;">
-                <Label maxWidth="Infinity" styleClass="alert-info" wrapText="true"
-                       text="Quy tắc định giá &amp; Snapshot (SRS UC08–UC10): Khoản Bắt buộc tính tự động theo Diện tích (m²) × Đơn giá (VNĐ/m²/tháng). Khoản Tự nguyện có đơn giá mặc định 0 VNĐ, không tính công nợ và yêu cầu số tiền thực thu &gt; 0."/>
+                <HBox alignment="TOP_LEFT" spacing="9.0" styleClass="alert-info">
+                    <StackPane maxHeight="16.0" maxWidth="16.0" minHeight="16.0" minWidth="16.0" prefHeight="16.0" prefWidth="16.0">
+                        <Group>
+                            <SVGPath content="M12 2a10 10 0 1 0 0 20 10 10 0 1 0 0-20z M12 16v-4 M12 8v0.01"
+                                     scaleX="0.62" scaleY="0.62" styleClass="icon-svg, icon-svg-blue"/>
+                        </Group>
+                    </StackPane>
+                    <Label style="-fx-text-fill: #1E40AF; -fx-font-size: 12px;" wrapText="true" HBox.hgrow="ALWAYS"
+                           text="Quy tắc tính phí: Khoản Bắt buộc tính tự động theo Diện tích (m²) × Đơn giá (VNĐ/m²/tháng). Khoản Tự nguyện có đơn giá 0 VNĐ và không tính công nợ."/>
+                </HBox>
             </VBox>
 
             <HBox alignment="CENTER_LEFT" styleClass="table-card-footer">
                 <Label fx:id="lblKhoanThuSummary" styleClass="caption" text="Hiển thị danh sách khoản thu đang hoạt động"/>
                 <Region HBox.hgrow="ALWAYS"/>
-                <Label fx:id="lblTongDonGiaBatBuoc" styleClass="text-navy" text="Tổng đơn giá bắt buộc: 12.000 VNĐ/m²/tháng"/>
+                <Label fx:id="lblTongDonGiaBatBuoc" styleClass="text-navy" text="Tổng đơn giá bắt buộc hiện hành: 12.000 VNĐ/m²/tháng"/>
             </HBox>
         </VBox>
 
@@ -84,12 +111,12 @@
 
             <VBox spacing="5.0">
                 <Label styleClass="field-label" text="Mã khoản thu"/>
-                <TextField fx:id="txtMaKhoanThu" editable="false" maxWidth="Infinity" promptText="Hệ thống tự sinh" styleClass="form-input"/>
-                <Label styleClass="caption" text="Mã duy nhất được cấp khi lưu"/>
+                <TextField fx:id="txtMaKhoanThu" editable="false" maxWidth="Infinity" promptText="Hệ thống tự sinh" styleClass="form-input-readonly"/>
+                <Label styleClass="caption" text="Mã tự sinh duy nhất khi lưu"/>
             </VBox>
 
             <VBox spacing="5.0">
-                <Label styleClass="field-label" text="Tên khoản thu / Đợt đóng góp *"/>
+                <Label styleClass="field-label" text="Tên khoản thu *"/>
                 <TextField fx:id="txtTenKhoanThu" maxWidth="Infinity" promptText="Ví dụ: Phí dịch vụ chung cư" styleClass="form-input"/>
             </VBox>
 
@@ -102,7 +129,7 @@
                 <Label styleClass="field-label" text="Đơn giá (VNĐ/m²/tháng) *"/>
                 <TextField fx:id="txtDonGia" maxWidth="Infinity" promptText="Bắt buộc &gt; 0 (Tự nguyện = 0)" styleClass="form-input"/>
                 <Label styleClass="caption" wrapText="true"
-                       text="Chỉnh sửa đơn giá chỉ áp dụng từ kỳ thu kế tiếp (không làm lệch kỳ cũ)"/>
+                       text="Sửa đơn giá chỉ áp dụng từ kỳ thu kế tiếp"/>
             </VBox>
 
             <HBox spacing="10.0">
@@ -125,7 +152,15 @@
 
             <HBox spacing="10.0">
                 <Button fx:id="btnSaveKhoanThu" maxWidth="Infinity" onAction="#onSaveKhoanThu" styleClass="btn-primary"
-                        text="Lưu khoản thu" HBox.hgrow="ALWAYS"/>
+                        text="Lưu khoản thu" HBox.hgrow="ALWAYS">
+                    <graphic>
+                        <StackPane maxHeight="15.0" maxWidth="15.0" minHeight="15.0" minWidth="15.0" prefHeight="15.0" prefWidth="15.0">
+                            <Group>
+                                <SVGPath content="M20 6L9 17l-5-5" scaleX="0.62" scaleY="0.62" styleClass="icon-svg, icon-svg-white"/>
+                            </Group>
+                        </StackPane>
+                    </graphic>
+                </Button>
                 <Button fx:id="btnResetKhoanThu" minWidth="90.0" onAction="#onResetKhoanThu" styleClass="btn-outline"
                         text="Đặt lại"/>
             </HBox>

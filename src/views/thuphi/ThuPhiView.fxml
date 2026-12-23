@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import javafx.scene.Group?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.DatePicker?>
@@ -13,7 +14,9 @@
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.RowConstraints?>
+<?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
+<?import javafx.scene.shape.SVGPath?>
 
 <!--
   SC10 / UC11 - Ghi nhận khoản nộp, In/Xuất biên lai & Hủy giao dịch sai (DA_HUY)
@@ -34,8 +37,16 @@
         <VBox minWidth="540.0" spacing="12.0" styleClass="card" HBox.hgrow="ALWAYS">
             <HBox alignment="CENTER_LEFT" spacing="10.0">
                 <VBox spacing="2.0" HBox.hgrow="ALWAYS">
-                    <Label styleClass="h2-dark" text="Form ghi nhận nộp tiền (Hỗ trợ nộp 1 phần &amp; Tự nguyện)"/>
-                    <Label styleClass="caption" text="Tự động sinh mã biên lai duy nhất (BL-YYYYMM-XXXX) và cập nhật công nợ trong cùng Transaction"/>
+                    <HBox alignment="CENTER_LEFT" spacing="8.0">
+                        <StackPane maxHeight="16.0" maxWidth="16.0" minHeight="16.0" minWidth="16.0" prefHeight="16.0" prefWidth="16.0">
+                            <Group>
+                                <SVGPath content="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z M14 2v6h6 M16 13H8 M16 17H8 M10 9H8"
+                                         scaleX="0.64" scaleY="0.64" styleClass="icon-svg, icon-svg-navy"/>
+                            </Group>
+                        </StackPane>
+                        <Label styleClass="h2-dark" text="Form ghi nhận nộp tiền (Hỗ trợ nộp 1 phần &amp; Tự nguyện)"/>
+                    </HBox>
+                    <Label styleClass="caption" text="Tự động sinh mã biên lai duy nhất (BL-YYYYMM-XXXX) và cập nhật công nợ"/>
                 </VBox>
                 <Label fx:id="lblKyHienHanh" styleClass="badge-info" text="Kỳ hiện hành"/>
             </HBox>
@@ -50,15 +61,15 @@
                 </rowConstraints>
 
                 <VBox spacing="5.0" GridPane.columnIndex="0">
-                    <Label styleClass="field-label" text="Chọn hộ gia đình *"/>
-                    <TextField fx:id="txtTimHo" maxWidth="Infinity" promptText="Tìm mã căn hộ hoặc tên chủ hộ"
+                    <Label styleClass="field-label" text="Tìm hộ gia đình *"/>
+                    <TextField fx:id="txtTimHo" maxWidth="Infinity" promptText="Tìm mã căn hộ hoặc tên chủ hộ..."
                                styleClass="form-input"/>
                     <ComboBox fx:id="cbHoKhau" maxWidth="Infinity" onAction="#onSelectHoKhau"
                               promptText="Chọn căn hộ..." styleClass="form-input"/>
                 </VBox>
 
                 <VBox spacing="5.0" GridPane.columnIndex="1">
-                    <Label styleClass="field-label" text="Chọn khoản thu / Phiếu thu *"/>
+                    <Label styleClass="field-label" text="Chọn khoản thu *"/>
                     <ComboBox fx:id="cbPhieuThuOrKhoanThu" maxWidth="Infinity" onAction="#onSelectKhoanThu"
                               promptText="Chọn khoản bắt buộc còn thiếu hoặc đợt tự nguyện..." styleClass="form-input"/>
                 </VBox>
@@ -79,7 +90,7 @@
                     <TextField fx:id="txtSoTienNop" maxWidth="Infinity" promptText="Nhập số tiền &gt; 0"
                                styleClass="form-input"/>
                     <Label fx:id="lblSoTienConThieuHint" styleClass="text-accent"
-                           text="Bắt buộc: không vượt quá số còn thiếu; Tự nguyện: &gt; 0"/>
+                           text="Không vượt quá số còn thiếu"/>
                 </VBox>
 
                 <VBox spacing="5.0" GridPane.columnIndex="1">
@@ -100,8 +111,17 @@
                     <TextField fx:id="txtNguoiNop" maxWidth="Infinity" promptText="Họ và tên người nộp tiền"
                                styleClass="form-input"/>
                 </VBox>
-                <Button fx:id="btnGhiNhanNop" minWidth="185.0" onAction="#onGhiNhanNop" styleClass="btn-primary"
-                        text="Lưu khoản nộp"/>
+                <Button fx:id="btnGhiNhanNop" minWidth="205.0" onAction="#onGhiNhanNop" styleClass="btn-primary"
+                        text="Lưu khoản nộp &amp; In biên lai">
+                    <graphic>
+                        <StackPane maxHeight="15.0" maxWidth="15.0" minHeight="15.0" minWidth="15.0" prefHeight="15.0" prefWidth="15.0">
+                            <Group>
+                                <SVGPath content="M6 9V2h12v7 M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2 M6 14h12v8H6z"
+                                         scaleX="0.60" scaleY="0.60" styleClass="icon-svg, icon-svg-white"/>
+                            </Group>
+                        </StackPane>
+                    </graphic>
+                </Button>
             </HBox>
         </VBox>
 
@@ -109,15 +129,15 @@
         <VBox fx:id="paneHuyPhieu" maxWidth="390.0" minWidth="300.0" prefWidth="350.0" spacing="10.0"
               style="-fx-background-color: #FFFFFF; -fx-border-color: #FCA5A5; -fx-border-width: 1.5; -fx-border-radius: 12; -fx-background-radius: 12; -fx-padding: 16;">
             <HBox alignment="CENTER_LEFT" spacing="8.0">
-                <Label styleClass="badge-danger" text="HỦY PHIẾU NỘP (DA_HUY)"/>
+                <Label styleClass="badge-danger" text="HỦY PHIẾU NỘP"/>
                 <Region HBox.hgrow="ALWAYS"/>
-                <Label styleClass="caption" text="Audit Log: CANCEL"/>
+                <Label styleClass="text-error" text="Ghi nhận lịch sử"/>
             </HBox>
 
             <Label fx:id="lblHuyMaBienLai" styleClass="h2-dark" text="Chọn biên lai hợp lệ để hủy"/>
 
             <Label styleClass="caption" wrapText="true"
-                   text="Quy tắc kế toán: Không sửa trực tiếp số tiền đã thu. Hủy giao dịch sẽ chuyển trạng thái sang DA_HUY, tự động cộng lại công nợ cho phiếu thu và lưu vết lý do hủy."/>
+                   text="Quy tắc kế toán: Không sửa trực tiếp số tiền đã thu. Hủy giao dịch sẽ tự động cộng lại công nợ cho phiếu thu và lưu vết lý do hủy."/>
 
             <VBox spacing="5.0" VBox.vgrow="ALWAYS">
                 <Label styleClass="field-label" text="Lý do hủy giao dịch (Bắt buộc) *"/>
@@ -128,7 +148,15 @@
 
             <HBox spacing="10.0">
                 <Button fx:id="btnConfirmCancel" disable="true" maxWidth="Infinity" onAction="#onConfirmCancel"
-                        styleClass="btn-danger" text="Xác nhận Hủy" HBox.hgrow="ALWAYS"/>
+                        styleClass="btn-danger" text="Xác nhận Hủy" HBox.hgrow="ALWAYS">
+                    <graphic>
+                        <StackPane maxHeight="15.0" maxWidth="15.0" minHeight="15.0" minWidth="15.0" prefHeight="15.0" prefWidth="15.0">
+                            <Group>
+                                <SVGPath content="M18 6L6 18 M6 6l12 12" scaleX="0.60" scaleY="0.60" styleClass="icon-svg, icon-svg-white"/>
+                            </Group>
+                        </StackPane>
+                    </graphic>
+                </Button>
                 <Button fx:id="btnClearCancel" minWidth="80.0" onAction="#onClearCancel" styleClass="btn-outline"
                         text="Đóng"/>
             </HBox>
@@ -140,13 +168,31 @@
         <HBox alignment="CENTER_LEFT" spacing="10.0" styleClass="table-card-header">
             <VBox spacing="2.0">
                 <Label fx:id="lblLichSuTitle" styleClass="h2-dark" text="Lịch sử giao dịch thu phí của hộ"/>
-                <Label styleClass="caption" text="Chỉ cho phép Hủy giao dịch ghi sai kèm lý do (DA_HUY) — tuyệt đối không cho phép sửa trực tiếp số tiền"/>
+                <Label styleClass="caption" text="Chỉ cho phép hủy giao dịch ghi sai kèm lý do — không sửa trực tiếp số tiền đã thu"/>
             </VBox>
             <Region HBox.hgrow="ALWAYS"/>
             <Label fx:id="lblTongDaNopHopLe" styleClass="badge-success" text="Đã nộp hợp lệ: 0 VNĐ"/>
             <Label fx:id="lblTongConThieu" styleClass="badge-warning" text="Còn thiếu: 0 VNĐ"/>
-            <Button fx:id="btnPrintBienLai" onAction="#onPrintBienLai" styleClass="btn-dark, btn-sm" text="In biên lai"/>
-            <Button fx:id="btnExportBienLaiExcel" onAction="#onExportBienLaiExcel" styleClass="btn-success, btn-sm" text="Xuất Excel"/>
+            <Button fx:id="btnPrintBienLai" onAction="#onPrintBienLai" styleClass="btn-dark, btn-sm" text="In biên lai">
+                <graphic>
+                    <StackPane maxHeight="14.0" maxWidth="14.0" minHeight="14.0" minWidth="14.0" prefHeight="14.0" prefWidth="14.0">
+                        <Group>
+                            <SVGPath content="M6 9V2h12v7 M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2 M6 14h12v8H6z"
+                                     scaleX="0.55" scaleY="0.55" styleClass="icon-svg, icon-svg-white"/>
+                        </Group>
+                    </StackPane>
+                </graphic>
+            </Button>
+            <Button fx:id="btnExportBienLaiExcel" onAction="#onExportBienLaiExcel" styleClass="btn-success, btn-sm" text="Xuất Excel">
+                <graphic>
+                    <StackPane maxHeight="14.0" maxWidth="14.0" minHeight="14.0" minWidth="14.0" prefHeight="14.0" prefWidth="14.0">
+                        <Group>
+                            <SVGPath content="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4 M7 10l5 5 5-5 M12 15V3"
+                                     scaleX="0.55" scaleY="0.55" styleClass="icon-svg, icon-svg-white"/>
+                        </Group>
+                    </StackPane>
+                </graphic>
+            </Button>
         </HBox>
 
         <TableView fx:id="tblLichSuNopTien" minHeight="240.0" prefHeight="300.0" VBox.vgrow="ALWAYS">
@@ -167,7 +213,7 @@
         <HBox alignment="CENTER_LEFT" styleClass="table-card-footer">
             <Label fx:id="lblLichSuFooter" styleClass="caption" text="Bấm chọn một biên lai Hợp lệ để in biên lai hoặc hủy giao dịch ở khung phía trên"/>
             <Region HBox.hgrow="ALWAYS"/>
-            <Label styleClass="caption" text="Giao dịch DA_HUY không được cộng vào công nợ (UC12) và thống kê (UC14)"/>
+            <Label styleClass="caption" text="Giao dịch đã hủy không được tính vào doanh thu thống kê"/>
         </HBox>
     </VBox>
 </VBox>
