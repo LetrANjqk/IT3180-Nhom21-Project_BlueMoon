@@ -1,0 +1,201 @@
+@startuml
+top to bottom direction
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam defaultFontName "Segoe UI"
+skinparam packageStyle rectangle
+skinparam dpi 150
+skinparam linetype polyline
+skinparam ArrowFontSize 11
+skinparam ArrowFontColor #334155
+skinparam nodesep 90
+skinparam ranksep 90
+skinparam class {
+  BorderColor #334155
+  ArrowColor #475569
+  FontSize 11
+  AttributeFontSize 10
+  BackgroundColor white
+}
+skinparam package {
+  BorderColor #94A3B8
+  FontColor #1E293B
+}
+
+package "CONTROLLERS (controllers)" as CTRL #F0FDF4 {
+  class HoKhauController {
+    - hoKhauService: HoKhauService
+    - hoKhauDangChon: HoKhau
+    - <<@FXML>> tblHoKhau, txtTimKiem, txtMaCanHo,\n   txtTenChuHo, txtDienTich, txtSoDienThoai, ...
+    --
+    + initialize(): void
+    + handleLoadHoKhau(): void
+    + handleSearchHoKhau(): void
+    + handleAddHoKhau(): void
+    + handleUpdateHoKhau(): void
+    + handleDeleteHoKhau(): void
+    + handleXemNhanKhau(): void
+    - validateForm(): boolean
+    - showAlert(type: Alert.AlertType, msg: String): void
+  }
+  class NhanKhauController {
+    - nhanKhauService: NhanKhauService
+    - hoKhauHienTai: HoKhau
+    - <<@FXML>> tblNhanKhau, tblBienDong, tblBaoCao,\n   cbLoaiBienDong, cbLoaiBaoCao, dpTuNgay, ...
+    --
+    + initialize(): void
+    + setHoKhau(hk: HoKhau): void
+    + handleLoadNhanKhau(hoKhauId: int): void
+    + handleAddNhanKhau(): void
+    + handleUpdateNhanKhau(): void
+    + handleDeleteNhanKhau(): void
+    + handleChangeChuHo(): void
+    + handleRecordBienDong(): void
+    + handlePreviewReport(): void
+    + handleExportExcel(): void
+    - validateNhanKhauForm(): boolean
+    - chonChuHoMoiDialog(): Integer
+  }
+  HoKhauController -[hidden]right- NhanKhauController
+}
+
+package "SERVICES" as SVC #EFF6FF {
+  class HoKhauService {
+    - auditLogService: AuditLogService
+    --
+    + getAllHoKhau(): List<HoKhau>
+    + searchHoKhau(keyword: String): List<HoKhau>
+    + isMaCanHoActive(maCanHo: String,\n   excludeId: Integer): boolean
+    + addHoKhau(hoKhau: HoKhau): boolean
+    + updateHoKhau(hoKhau: HoKhau): boolean
+    + deleteOrDeactivateHoKhau(hoKhauId: int): boolean
+    + countNhanKhauByHo(hoKhauId: int): int
+    - kiemTraQuyen(): void
+    - daPhatSinhDuLieu(conn: Connection,\n   hoKhauId: int): boolean
+  }
+  class NhanKhauService {
+    - auditLogService: AuditLogService
+    --
+    + getNhanKhauByHo(hoKhauId: int): List<NhanKhau>
+    + saveNhanKhau(nhanKhau: NhanKhau): boolean
+    + deleteNhanKhau(nhanKhauId: int,\n   newChuHoId: Integer): boolean
+    + changeChuHo(hoKhauId: int, newChuHoId: int,\n   quanHeChuHoCu: String): boolean
+    + recordBienDong(bienDong: BienDongNhanKhau): boolean
+    + recordBienDongNhanKhauMoi(nhanKhau: NhanKhau,\n   bienDong: BienDongNhanKhau): boolean
+    + getLichSuBienDong(hoKhauId: Integer,\n   tuNgay: LocalDate, denNgay: LocalDate):\n   List<BienDongNhanKhau>
+    + getBaoCaoRows(loaiBaoCao: String,\n   tuNgay: LocalDate, denNgay: LocalDate):\n   List<List<String>>
+    + exportBaoCaoNhanKhau(title: String,\n   headers: List<String>, rows: List<List<String>>,\n   outputFile: File): boolean
+    - changeChuHo(conn: Connection, hoKhauId: int,\n   newChuHoId: int, quanHeChuHoCu: String): void
+    - kiemTraQuyen(): void
+    - kiemTraNgay(tuNgay: LocalDate,\n   denNgay: LocalDate): void
+    - kiemTraQuyTacChuHo(conn: Connection,\n   nk: NhanKhau): void
+  }
+  class AuditLogService <<dùng chung>> {
+    + log(userId: int, hanhDong: String,\n   doiTuong: String, doiTuongId: Integer,\n   giaTriTruoc: String, giaTriSau: String,\n   lyDo: String): void
+    + getLogs(userId: Integer, hanhDong: String,\n   tuNgay: LocalDate, denNgay: LocalDate):\n   List<AuditLog>
+  }
+  HoKhauService -[hidden]right- NhanKhauService
+  NhanKhauService -[hidden]right- AuditLogService
+}
+
+package "MODELS" as MOD #FEFCE8 {
+  class HoKhau {
+    - id: int
+    - maCanHo: String
+    - tenChuHo: String
+    - dienTich: BigDecimal
+    - soDienThoai: String
+    - ngayLap: LocalDate
+    - trangThai: String
+    - updatedAt: LocalDateTime
+    - soNhanKhau: int
+    --
+    + HoKhau()
+    + isDangO(): boolean
+    + toAuditJson(): String
+    + <<getters / setters>>()
+  }
+  class NhanKhau {
+    - id: int
+    - hoKhauId: int
+    - hoTen: String
+    - ngaySinh: LocalDate
+    - gioiTinh: String
+    - cccd: String
+    - quanHeChuHo: String
+    - ngheNghiep: String
+    - trangThai: String
+    - updatedAt: LocalDateTime
+    --
+    + NhanKhau()
+    + isChuHo(): boolean
+    + isDangCuTru(): boolean
+    + toAuditJson(): String
+    + <<getters / setters>>()
+  }
+  class BienDongNhanKhau {
+    - id: int
+    - nhanKhauId: int
+    - hoKhauId: int
+    - loaiBienDong: String
+    - tuNgay: LocalDate
+    - denNgay: LocalDate
+    - noiDenDi: String
+    - lyDo: String
+    - nguoiGhiNhanId: int
+    - createdAt: LocalDateTime
+    --
+    + BienDongNhanKhau()
+    + isNgayHopLe(): boolean
+    + toAuditJson(): String
+    + <<getters / setters>>()
+  }
+  HoKhau "1" *-down- "1..*" NhanKhau : chứa
+  NhanKhau "1" -right- "  0..*" BienDongNhanKhau : phát sinh
+  HoKhau "1" -down- "  0..*" BienDongNhanKhau : liên quan
+}
+
+package "UTILITIES (utils)" as UTIL #FAF5FF {
+  class MysqlConnection {
+    + {static} getConnection(): Connection
+    + {static} closeConnection(conn: Connection): void
+  }
+  class SessionManager {
+    + {static} getCurrentUserId(): int
+    + {static} hasRole(role: String): boolean
+  }
+  class ExcelExporter {
+    + {static} exportTable(title: String,\n   headers: List<String>,\n   rows: List<List<String>>,\n   outputFile: File): boolean
+  }
+  MysqlConnection -[hidden]right- SessionManager
+  SessionManager -[hidden]right- ExcelExporter
+}
+
+' ===== Khóa bố cục dọc 4 tầng =====
+CTRL -[hidden]down- SVC
+SVC -[hidden]down- MOD
+MOD -[hidden]down- UTIL
+
+' ===== Quan hệ cụ thể từng lớp =====
+HoKhauController --> "1" HoKhauService
+NhanKhauController --> "1" NhanKhauService
+HoKhauController ..> NhanKhauController : setHoKhau()
+HoKhauController ..> SessionManager
+NhanKhauController ..> SessionManager
+
+HoKhauService --> "1" AuditLogService
+NhanKhauService --> "1" AuditLogService
+NhanKhauService ..> ExcelExporter
+HoKhauService ..> MysqlConnection
+NhanKhauService ..> MysqlConnection
+HoKhauService ..> SessionManager
+NhanKhauService ..> SessionManager
+
+HoKhauService ..> HoKhau
+NhanKhauService ..> NhanKhau
+NhanKhauService ..> BienDongNhanKhau
+HoKhauController ..> HoKhau
+NhanKhauController ..> NhanKhau
+NhanKhauController ..> BienDongNhanKhau
+@enduml

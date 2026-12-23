@@ -1,0 +1,59 @@
+@startuml
+autonumber
+title UC07 – Xem & xuất báo cáo nhân khẩu cho cơ quan chức năng
+
+actor "Thành viên BQT /\nTrưởng BQT" as BQT
+participant "BaoCaoNhanKhauView\n(.fxml)" as UI #F8FAFC
+participant "NhanKhauController" as Ctrl #F0FDF4
+participant "NhanKhauService" as Svc #EFF6FF
+participant "SessionManager" as Sess #FAF5FF
+participant "ExcelExporter" as Excel #FAF5FF
+participant "AuditLogService" as Audit #EFF6FF
+database "MySQL\n(ho_khau, nhan_khau,\nbien_dong_nhan_khau, audit_log)" as DB #FEFCE8
+
+== 1. Xem trước báo cáo nhân khẩu ==
+BQT -> UI : Mở "Báo cáo nhân khẩu"
+UI -> Ctrl : initialize()
+Ctrl -> Sess : hasRole("TRUONG_BQT") || hasRole("THANH_VIEN_BQT")
+alt Không có quyền (VD: THU_QUY)
+    Sess --> Ctrl : false
+    Ctrl --> UI : Từ chối "Tài khoản không có quyền xem/xuất báo cáo nhân khẩu"
+else Có quyền
+    BQT -> UI : Chọn loại báo cáo (DS_HO_KHAU / DS_NHAN_KHAU / TAM_TRU_TAM_VANG),\nTừ ngày – Đến ngày & nhấn "Xem"
+    UI -> Ctrl : handlePreviewReport()
+    Ctrl -> Ctrl : Kiểm tra tuNgay, denNgay không rỗng và tuNgay <= denNgay
+    Ctrl -> Svc : getBaoCaoRows(loaiBaoCao, tuNgay, denNgay)
+    Svc -> Sess : hasRole(...) (chặn lần 2 tại Service)
+    Svc -> DB : SELECT theo loại báo cáo (PreparedStatement)\nDS_HO_KHAU: ho_khau DANG_O, ngay_lap <= denNgay\nDS_NHAN_KHAU: nhan_khau đang cư trú của các hộ đó\nTAM_TRU_TAM_VANG: loai_bien_dong IN ('TAM_TRU','TAM_VANG')\n  AND tu_ngay <= denNgay AND (den_ngay IS NULL OR den_ngay >= tuNgay)
+    DB --> Svc : rows
+    Svc --> Ctrl : List<List<String>> (ngày dd/MM/yyyy)
+    alt rows rỗng
+        Ctrl --> UI : Thông báo "Không có dữ liệu" & khóa nút Xuất Excel
+    else Có dữ liệu
+        Ctrl --> UI : Hiển thị bảng xem trước & bật nút "Xuất Excel (.xlsx)"
+    end
+end
+
+== 2. Xuất file Excel ==
+BQT -> UI : Nhấn "Xuất Excel (.xlsx)" & chọn đường dẫn file
+UI -> Ctrl : handleExportExcel()
+Ctrl -> Svc : exportBaoCaoNhanKhau(title, headers, rows, outputFile)\n(headers, rows lấy từ bảng xem trước)
+Svc -> Sess : hasRole("TRUONG_BQT") || hasRole("THANH_VIEN_BQT")
+alt Không có quyền
+    Svc --> Ctrl : throw SecurityException
+    Ctrl --> UI : Từ chối "Tài khoản không có quyền xuất báo cáo nhân khẩu"
+else Có quyền
+    Svc -> Excel : exportTable(title, headers, rows, outputFile)
+    Excel --> Svc : true / false
+    alt Xuất thành công
+        Svc -> Sess : getCurrentUserId()
+        Sess --> Svc : userId
+        Svc -> Audit : log(userId, "EXPORT", "nhan_khau", null, null,\n"{title, soDong}", null)
+        Svc --> Ctrl : true
+        Ctrl --> UI : Thông báo "Xuất file Excel thành công"
+    else Lỗi ghi tệp
+        Svc --> Ctrl : false
+        Ctrl --> UI : Thông báo "Không ghi được tệp Excel"
+    end
+end
+@enduml
