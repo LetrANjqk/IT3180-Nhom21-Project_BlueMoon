@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.Group?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.DatePicker?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.shape.SVGPath?>
+
+<!--
+  SC05 / UC04 - Quản lý Hộ gia đình / Căn hộ
+  Controller: controllers.HoKhauController (gói phẳng controllers)
+  Responsive: Co giãn ổn định từ mức tối thiểu 1280x720 (vùng nội dung ~980px)
+-->
+<VBox spacing="16.0" styleClass="page-container" stylesheets="@../../application/application.css"
+      xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="controllers.HoKhauController">
+
+    <!-- Thanh lọc & tìm kiếm -->
+    <HBox alignment="BOTTOM_LEFT" spacing="12.0" styleClass="card">
+        <VBox spacing="6.0" HBox.hgrow="ALWAYS">
+            <Label styleClass="field-label" text="Tìm kiếm hộ gia đình"/>
+            <TextField fx:id="txtKeyword" maxWidth="Infinity" onAction="#onSearch"
+                       promptText="Nhập mã căn hộ hoặc tên chủ hộ..." styleClass="form-input"/>
+        </VBox>
+
+        <VBox minWidth="210.0" prefWidth="240.0" spacing="6.0">
+            <Label styleClass="field-label" text="Trạng thái căn hộ"/>
+            <ComboBox fx:id="cbTrangThaiFilter" maxWidth="Infinity" onAction="#onSearch" styleClass="form-input"/>
+        </VBox>
+
+        <Button fx:id="btnSearch" minWidth="108.0" onAction="#onSearch" styleClass="btn-dark" text="Tìm kiếm">
+            <graphic>
+                <StackPane maxHeight="15.0" maxWidth="15.0" minHeight="15.0" minWidth="15.0" prefHeight="15.0" prefWidth="15.0">
+                    <Group>
+                        <SVGPath content="M11 3a8 8 0 1 0 0 16 8 8 0 1 0 0-16z M21 21l-4.35-4.35"
+                                 scaleX="0.60" scaleY="0.60" styleClass="icon-svg, icon-svg-white"/>
+                    </Group>
+                </StackPane>
+            </graphic>
+        </Button>
+        <Button fx:id="btnNewHoKhau" minWidth="138.0" onAction="#onNewHoKhau" styleClass="btn-primary" text="Thêm hộ mới">
+            <graphic>
+                <StackPane maxHeight="15.0" maxWidth="15.0" minHeight="15.0" minWidth="15.0" prefHeight="15.0" prefWidth="15.0">
+                    <Group>
+                        <SVGPath content="M12 5v14 M5 12h14" scaleX="0.62" scaleY="0.62" styleClass="icon-svg, icon-svg-white"/>
+                    </Group>
+                </StackPane>
+            </graphic>
+        </Button>
+    </HBox>
+
+    <!-- Nội dung chính 2 cột: Bảng danh sách (trái) + Form chi tiết/sửa (phải) -->
+    <HBox spacing="16.0" VBox.vgrow="ALWAYS">
+
+        <!-- Cột trái: Bảng danh sách Hộ gia đình -->
+        <VBox minWidth="540.0" styleClass="table-card" HBox.hgrow="ALWAYS">
+            <HBox alignment="CENTER_LEFT" spacing="10.0" styleClass="table-card-header">
+                <VBox spacing="2.0">
+                    <Label styleClass="h2-dark" text="Danh sách Hộ gia đình / Căn hộ"/>
+                    <Label styleClass="caption" text="Bấm chọn một dòng để xem chi tiết hoặc chỉnh sửa ở bảng bên phải"/>
+                </VBox>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Label fx:id="lblTongSoHo" styleClass="badge-info" text="Danh mục căn hộ"/>
+            </HBox>
+
+            <TableView fx:id="tblHoKhau" minHeight="360.0" prefHeight="460.0" VBox.vgrow="ALWAYS">
+                <columns>
+                    <TableColumn fx:id="colMaCanHo" minWidth="80.0" prefWidth="92.0" styleClass="text-col" text="MÃ CĂN HỘ"/>
+                    <TableColumn fx:id="colTenChuHo" minWidth="130.0" prefWidth="165.0" styleClass="text-col" text="CHỦ HỘ"/>
+                    <TableColumn fx:id="colDienTich" minWidth="95.0" prefWidth="110.0" styleClass="money-col" text="DIỆN TÍCH (M²)"/>
+                    <TableColumn fx:id="colSoDienThoai" minWidth="95.0" prefWidth="110.0" styleClass="center-col" text="SĐT"/>
+                    <TableColumn fx:id="colNgayLap" minWidth="90.0" prefWidth="102.0" styleClass="center-col" text="NGÀY LẬP"/>
+                    <TableColumn fx:id="colTrangThai" minWidth="100.0" prefWidth="118.0" styleClass="center-col" text="TRẠNG THÁI"/>
+                </columns>
+                <columnResizePolicy>
+                    <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+                </columnResizePolicy>
+            </TableView>
+
+            <HBox alignment="CENTER_LEFT" styleClass="table-card-footer">
+                <Label styleClass="caption" text="Diện tích dùng làm căn cứ tính phí quản lý &amp; dịch vụ từ kỳ thu kế tiếp"/>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Label styleClass="caption" text="Đơn vị diện tích: m²"/>
+            </HBox>
+        </VBox>
+
+        <!-- Cột phải: Form Thêm mới / Chi tiết & Sửa hộ gia đình -->
+        <VBox maxWidth="380.0" minWidth="300.0" prefWidth="345.0" spacing="12.0" styleClass="card">
+            <VBox spacing="2.0">
+                <Label fx:id="lblFormTitle" styleClass="h2-dark" text="Chi tiết / Sửa hộ gia đình"/>
+                <Label styleClass="caption" text="Các trường có dấu (*) là bắt buộc"/>
+            </VBox>
+
+            <VBox spacing="5.0">
+                <Label styleClass="field-label" text="Mã căn hộ *"/>
+                <TextField fx:id="txtMaCanHo" maxWidth="Infinity" promptText="Ví dụ: P0601" styleClass="form-input"/>
+                <Label styleClass="caption" text="Duy nhất trong nhóm căn hộ Đang ở"/>
+            </VBox>
+
+            <VBox spacing="5.0">
+                <Label styleClass="field-label" text="Tên chủ hộ *"/>
+                <TextField fx:id="txtTenChuHo" maxWidth="Infinity" promptText="Nhập họ và tên chủ hộ" styleClass="form-input"/>
+                <Label fx:id="lblChuHoHint" styleClass="caption" wrapText="true"
+                       text="Tự động đồng bộ từ danh sách Nhân khẩu của căn hộ"/>
+            </VBox>
+
+            <VBox spacing="5.0">
+                <Label styleClass="field-label" text="Diện tích (m²) *"/>
+                <TextField fx:id="txtDienTich" maxWidth="Infinity" promptText="Ví dụ: 65.50" styleClass="form-input"/>
+                <Label styleClass="caption" wrapText="true"
+                       text="Thay đổi diện tích sẽ áp dụng từ kỳ thu tiếp theo"/>
+            </VBox>
+
+            <VBox spacing="5.0">
+                <Label styleClass="field-label" text="Số điện thoại"/>
+                <TextField fx:id="txtSoDienThoai" maxWidth="Infinity" promptText="10 chữ số (có thể để trống)" styleClass="form-input"/>
+            </VBox>
+
+            <VBox spacing="5.0">
+                <Label styleClass="field-label" text="Ngày lập *"/>
+                <DatePicker fx:id="dpNgayLap" maxWidth="Infinity" promptText="dd/MM/yyyy" styleClass="form-input"/>
+            </VBox>
+
+            <Region VBox.vgrow="ALWAYS"/>
+
+            <HBox spacing="10.0">
+                <Button fx:id="btnSave" maxWidth="Infinity" onAction="#onSave" styleClass="btn-primary"
+                        text="Lưu cập nhật" HBox.hgrow="ALWAYS">
+                    <graphic>
+                        <StackPane maxHeight="15.0" maxWidth="15.0" minHeight="15.0" minWidth="15.0" prefHeight="15.0" prefWidth="15.0">
+                            <Group>
+                                <SVGPath content="M20 6L9 17l-5-5" scaleX="0.62" scaleY="0.62" styleClass="icon-svg, icon-svg-white"/>
+                            </Group>
+                        </StackPane>
+                    </graphic>
+                </Button>
+                <Button fx:id="btnDeactivate" disable="true" maxWidth="Infinity" onAction="#onDeactivate"
+                        styleClass="btn-danger" text="Ngừng sử dụng" HBox.hgrow="ALWAYS">
+                    <graphic>
+                        <StackPane maxHeight="15.0" maxWidth="15.0" minHeight="15.0" minWidth="15.0" prefHeight="15.0" prefWidth="15.0">
+                            <Group>
+                                <SVGPath content="M18 6L6 18 M6 6l12 12" scaleX="0.60" scaleY="0.60" styleClass="icon-svg, icon-svg-white"/>
+                            </Group>
+                        </StackPane>
+                    </graphic>
+                </Button>
+            </HBox>
+        </VBox>
+    </HBox>
+</VBox>

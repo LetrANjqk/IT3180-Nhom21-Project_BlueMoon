@@ -1,0 +1,226 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.Group?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.shape.SVGPath?>
+
+<BorderPane prefHeight="800.0" prefWidth="1440.0" stylesheets="@../application/application.css"
+            xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="controllers.MainLayoutController">
+
+    <!-- Left Sidebar Navigation (248px) -->
+    <left>
+        <VBox styleClass="sidebar">
+            <!-- Brand Header -->
+            <HBox alignment="CENTER_LEFT" spacing="12.0" styleClass="sidebar-brand-box">
+                <StackPane styleClass="brand-icon-box">
+                    <Group>
+                        <SVGPath content="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2 M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2 M10 6h4 M10 10h4 M10 14h4 M10 18h4"
+                                 scaleX="0.82" scaleY="0.82" styleClass="icon-svg, icon-svg-white"/>
+                    </Group>
+                </StackPane>
+                <VBox alignment="CENTER_LEFT" spacing="1.0">
+                    <Label styleClass="sidebar-brand-title" text="BLUEMOON"/>
+                    <Label styleClass="sidebar-brand-sub" text="Quản lý Chung cư"/>
+                </VBox>
+            </HBox>
+
+            <!-- Scrollable Grouped Navigation -->
+            <ScrollPane fitToWidth="true" hbarPolicy="NEVER" vbarPolicy="AS_NEEDED"
+                        styleClass="sidebar-scroll" VBox.vgrow="ALWAYS">
+                <content>
+                    <VBox spacing="2.0" styleClass="sidebar-nav-box">
+                        <Label styleClass="nav-group-label" text="TỔNG QUAN"/>
+                        <Button fx:id="btnNavDashboard" styleClass="nav-btn-active" text="Trang chủ">
+                            <graphic>
+                                <StackPane maxHeight="16.0" maxWidth="16.0" minHeight="16.0" minWidth="16.0" prefHeight="16.0" prefWidth="16.0">
+                                    <Group>
+                                        <SVGPath content="M3 3h7v7H3z M14 3h7v7h-7z M14 14h7v7h-7z M3 14h7v7H3z"
+                                                 scaleX="0.64" scaleY="0.64" styleClass="icon-svg, icon-svg-sidebar"/>
+                                    </Group>
+                                </StackPane>
+                            </graphic>
+                        </Button>
+
+                        <Label fx:id="lblGroupDanCu" styleClass="nav-group-label" text="CƯ DÂN &amp; CĂN HỘ"/>
+                        <Button fx:id="btnNavHoKhau" styleClass="nav-btn" text="Hộ gia đình">
+                            <graphic>
+                                <StackPane maxHeight="16.0" maxWidth="16.0" minHeight="16.0" minWidth="16.0" prefHeight="16.0" prefWidth="16.0">
+                                    <Group>
+                                        <SVGPath content="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2 M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2 M10 6h4 M10 10h4 M10 14h4 M10 18h4"
+                                                 scaleX="0.64" scaleY="0.64" styleClass="icon-svg, icon-svg-sidebar"/>
+                                    </Group>
+                                </StackPane>
+                            </graphic>
+                        </Button>
+                        <Button fx:id="btnNavNhanKhau" styleClass="nav-btn" text="Nhân khẩu">
+                            <graphic>
+                                <StackPane maxHeight="16.0" maxWidth="16.0" minHeight="16.0" minWidth="16.0" prefHeight="16.0" prefWidth="16.0">
+                                    <Group>
+                                        <SVGPath content="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M9 7a4 4 0 1 0 0.01 0 M22 21v-2a4 4 0 0 0-3-3.87 M16 3.13a4 4 0 0 1 0 7.75"
+                                                 scaleX="0.64" scaleY="0.64" styleClass="icon-svg, icon-svg-sidebar"/>
+                                    </Group>
+                                </StackPane>
+                            </graphic>
+                        </Button>
+                        <Button fx:id="btnNavBienDong" styleClass="nav-btn" text="Biến động &amp; Báo cáo">
+                            <graphic>
+                                <StackPane maxHeight="16.0" maxWidth="16.0" minHeight="16.0" minWidth="16.0" prefHeight="16.0" prefWidth="16.0">
+                                    <Group>
+                                        <SVGPath content="M6 3v6a3 3 0 0 0 3 3h6a3 3 0 0 0 3-3V3 M12 12v9 M3 6l3-3 3 3 M15 6l3-3 3 3"
+                                                 scaleX="0.64" scaleY="0.64" styleClass="icon-svg, icon-svg-sidebar"/>
+                                    </Group>
+                                </StackPane>
+                            </graphic>
+                        </Button>
+
+                        <Label styleClass="nav-group-label" text="TÀI CHÍNH &amp; THU PHÍ"/>
+                        <Button fx:id="btnNavKhoanThu" styleClass="nav-btn" text="Khoản thu">
+                            <graphic>
+                                <StackPane maxHeight="16.0" maxWidth="16.0" minHeight="16.0" minWidth="16.0" prefHeight="16.0" prefWidth="16.0">
+                                    <Group>
+                                        <SVGPath content="M12 2L2 7l10 5 10-5-10-5z M2 17l10 5 10-5 M2 12l10 5 10-5"
+                                                 scaleX="0.64" scaleY="0.64" styleClass="icon-svg, icon-svg-sidebar"/>
+                                    </Group>
+                                </StackPane>
+                            </graphic>
+                        </Button>
+                        <Button fx:id="btnNavKyThu" styleClass="nav-btn" text="Lập kỳ thu">
+                            <graphic>
+                                <StackPane maxHeight="16.0" maxWidth="16.0" minHeight="16.0" minWidth="16.0" prefHeight="16.0" prefWidth="16.0">
+                                    <Group>
+                                        <SVGPath content="M8 2v4 M16 2v4 M3 10h18 M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"
+                                                 scaleX="0.64" scaleY="0.64" styleClass="icon-svg, icon-svg-sidebar"/>
+                                    </Group>
+                                </StackPane>
+                            </graphic>
+                        </Button>
+                        <Button fx:id="btnNavThuPhi" styleClass="nav-btn" text="Thu phí &amp; Biên lai">
+                            <graphic>
+                                <StackPane maxHeight="16.0" maxWidth="16.0" minHeight="16.0" minWidth="16.0" prefHeight="16.0" prefWidth="16.0">
+                                    <Group>
+                                        <SVGPath content="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z M14 2v6h6 M16 13H8 M16 17H8 M10 9H8"
+                                                 scaleX="0.64" scaleY="0.64" styleClass="icon-svg, icon-svg-sidebar"/>
+                                    </Group>
+                                </StackPane>
+                            </graphic>
+                        </Button>
+                        <Button fx:id="btnNavCongNo" styleClass="nav-btn" text="Theo dõi công nợ">
+                            <graphic>
+                                <StackPane maxHeight="16.0" maxWidth="16.0" minHeight="16.0" minWidth="16.0" prefHeight="16.0" prefWidth="16.0">
+                                    <Group>
+                                        <SVGPath content="M12 2a10 10 0 1 0 0 20 10 10 0 1 0 0-20z M12 8v4 M12 16v0.01"
+                                                 scaleX="0.64" scaleY="0.64" styleClass="icon-svg, icon-svg-sidebar"/>
+                                    </Group>
+                                </StackPane>
+                            </graphic>
+                        </Button>
+
+                        <Label styleClass="nav-group-label" text="TRA CỨU &amp; HỆ THỐNG"/>
+                        <Button fx:id="btnNavTraCuu" styleClass="nav-btn" text="Tra cứu">
+                            <graphic>
+                                <StackPane maxHeight="16.0" maxWidth="16.0" minHeight="16.0" minWidth="16.0" prefHeight="16.0" prefWidth="16.0">
+                                    <Group>
+                                        <SVGPath content="M11 3a8 8 0 1 0 0 16 8 8 0 1 0 0-16z M21 21l-4.35-4.35"
+                                                 scaleX="0.64" scaleY="0.64" styleClass="icon-svg, icon-svg-sidebar"/>
+                                    </Group>
+                                </StackPane>
+                            </graphic>
+                        </Button>
+                        <Button fx:id="btnNavThongKe" styleClass="nav-btn" text="Thống kê thu">
+                            <graphic>
+                                <StackPane maxHeight="16.0" maxWidth="16.0" minHeight="16.0" minWidth="16.0" prefHeight="16.0" prefWidth="16.0">
+                                    <Group>
+                                        <SVGPath content="M18 20V10 M12 20V4 M6 20v-6"
+                                                 scaleX="0.64" scaleY="0.64" styleClass="icon-svg, icon-svg-sidebar"/>
+                                    </Group>
+                                </StackPane>
+                            </graphic>
+                        </Button>
+                        <Button fx:id="btnNavAdmin" styleClass="nav-btn" text="Quản trị &amp; Nhật ký">
+                            <graphic>
+                                <StackPane maxHeight="16.0" maxWidth="16.0" minHeight="16.0" minWidth="16.0" prefHeight="16.0" prefWidth="16.0">
+                                    <Group>
+                                        <SVGPath content="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"
+                                                 scaleX="0.64" scaleY="0.64" styleClass="icon-svg, icon-svg-sidebar"/>
+                                    </Group>
+                                </StackPane>
+                            </graphic>
+                        </Button>
+                        <Button fx:id="btnNavProfile" styleClass="nav-btn" text="Tài khoản cá nhân">
+                            <graphic>
+                                <StackPane maxHeight="16.0" maxWidth="16.0" minHeight="16.0" minWidth="16.0" prefHeight="16.0" prefWidth="16.0">
+                                    <Group>
+                                        <SVGPath content="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2 M12 7a4 4 0 1 0 0.01 0"
+                                                 scaleX="0.64" scaleY="0.64" styleClass="icon-svg, icon-svg-sidebar"/>
+                                    </Group>
+                                </StackPane>
+                            </graphic>
+                        </Button>
+                    </VBox>
+                </content>
+            </ScrollPane>
+
+            <!-- Sidebar Footer Meta -->
+            <VBox styleClass="sidebar-footer">
+                <VBox spacing="4.0" styleClass="sidebar-meta-card">
+                    <HBox alignment="CENTER_LEFT">
+                        <Label styleClass="sidebar-meta-label" text="Kỳ thu hiện hành"/>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <Label fx:id="lblSidebarKyThu" styleClass="sidebar-meta-val" text="11/2026"/>
+                    </HBox>
+                    <HBox alignment="CENTER_LEFT">
+                        <Label styleClass="sidebar-meta-label" text="Quy mô quản lý"/>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <Label fx:id="lblSidebarQuyMo" styleClass="sidebar-meta-val" text="11 hộ • 23 NK"/>
+                    </HBox>
+                </VBox>
+            </VBox>
+        </VBox>
+    </left>
+
+    <!-- Right Main Workspace: Top Header + Dynamic Center Content -->
+    <center>
+        <BorderPane>
+            <top>
+                <HBox alignment="CENTER_LEFT" fillHeight="false" spacing="14.0" styleClass="top-header">
+                    <VBox alignment="CENTER_LEFT" spacing="1.0">
+                        <Label fx:id="lblPageTitle" styleClass="header-title" text="Trang chủ tổng quan"/>
+                        <Label fx:id="lblPageSubtitle" styleClass="header-subtitle"
+                               text="Tổng hợp tình hình dân cư, tiến độ thu phí Kỳ 11/2026 và các đầu việc cần xử lý"/>
+                    </VBox>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <HBox alignment="CENTER_LEFT" spacing="8.0" styleClass="user-pill-box">
+                        <Label fx:id="lblUserAvatar" styleClass="user-avatar" text="AD"/>
+                        <Label fx:id="lblUserBadge" styleClass="user-pill" text="Trưởng BQT (admin_bqt)"/>
+                    </HBox>
+                    <Button fx:id="btnLogout" styleClass="btn-danger-outline" text="Đăng xuất">
+                        <graphic>
+                            <StackPane maxHeight="15.0" maxWidth="15.0" minHeight="15.0" minWidth="15.0" prefHeight="15.0" prefWidth="15.0">
+                                <Group>
+                                    <SVGPath content="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4 M16 17l5-5-5-5 M21 12H9"
+                                             scaleX="0.60" scaleY="0.60" styleClass="icon-svg, icon-svg-red"/>
+                                </Group>
+                            </StackPane>
+                        </graphic>
+                    </Button>
+                </HBox>
+            </top>
+
+            <center>
+                <ScrollPane fitToWidth="true" hbarPolicy="NEVER" styleClass="content-scroll">
+                    <content>
+                        <StackPane fx:id="contentArea"/>
+                    </content>
+                </ScrollPane>
+            </center>
+        </BorderPane>
+    </center>
+</BorderPane>

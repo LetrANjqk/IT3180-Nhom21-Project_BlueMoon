@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.Group?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.DatePicker?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.shape.SVGPath?>
+
+<!--
+  SC14b / UC15b - Nhật ký thao tác hệ thống Audit Log (Chỉ đọc — Read-Only)
+  Controller: controllers.AdminController (gói phẳng controllers)
+  QUY TẮC BẮT BUỘC: Chỉ vai trò TRUONG_BQT được xem; tuyệt đối KHÔNG có nút sửa hoặc xóa log.
+-->
+<VBox spacing="16.0" styleClass="page-container" stylesheets="@../../application/application.css"
+      xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="controllers.AdminController">
+
+    <!-- Thanh bộ lọc Audit Log -->
+    <HBox alignment="BOTTOM_LEFT" spacing="10.0" styleClass="card">
+        <VBox minWidth="150.0" prefWidth="180.0" spacing="5.0" HBox.hgrow="ALWAYS">
+            <Label styleClass="field-label" text="Người thực hiện"/>
+            <ComboBox fx:id="cbLogUser" maxWidth="Infinity" styleClass="form-input"/>
+        </VBox>
+
+        <VBox minWidth="165.0" prefWidth="200.0" spacing="5.0" HBox.hgrow="ALWAYS">
+            <Label styleClass="field-label" text="Hành động"/>
+            <ComboBox fx:id="cbLogAction" maxWidth="Infinity" styleClass="form-input"/>
+        </VBox>
+
+        <VBox minWidth="130.0" prefWidth="145.0" spacing="5.0">
+            <Label styleClass="field-label" text="Từ ngày"/>
+            <DatePicker fx:id="dpLogTuNgay" maxWidth="Infinity" promptText="dd/MM/yyyy" styleClass="form-input"/>
+        </VBox>
+
+        <VBox minWidth="130.0" prefWidth="145.0" spacing="5.0">
+            <Label styleClass="field-label" text="Đến ngày"/>
+            <DatePicker fx:id="dpLogDenNgay" maxWidth="Infinity" promptText="dd/MM/yyyy" styleClass="form-input"/>
+        </VBox>
+
+        <Button fx:id="btnFilterLogs" minWidth="122.0" onAction="#onFilterLogs" styleClass="btn-dark"
+                text="Lọc nhật ký">
+            <graphic>
+                <StackPane maxHeight="15.0" maxWidth="15.0" minHeight="15.0" minWidth="15.0" prefHeight="15.0" prefWidth="15.0">
+                    <Group>
+                        <SVGPath content="M22 3H2l8 9.46V19l4 2v-8.54L22 3z"
+                                 scaleX="0.58" scaleY="0.58" styleClass="icon-svg, icon-svg-white"/>
+                    </Group>
+                </StackPane>
+            </graphic>
+        </Button>
+        <Button fx:id="btnResetLogFilter" minWidth="92.0" onAction="#onResetLogFilter" styleClass="btn-outline"
+                text="Xóa lọc">
+            <graphic>
+                <StackPane maxHeight="14.0" maxWidth="14.0" minHeight="14.0" minWidth="14.0" prefHeight="14.0" prefWidth="14.0">
+                    <Group>
+                        <SVGPath content="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8 M3 3v5h5 M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16 M16 16h5v5"
+                                 scaleX="0.56" scaleY="0.56" styleClass="icon-svg, icon-svg-slate"/>
+                    </Group>
+                </StackPane>
+            </graphic>
+        </Button>
+    </HBox>
+
+    <!-- Bảng Nhật ký Audit Log (Chỉ đọc) -->
+    <VBox styleClass="table-card" VBox.vgrow="ALWAYS">
+        <HBox alignment="CENTER_LEFT" spacing="10.0" styleClass="table-card-header">
+            <VBox spacing="2.0">
+                <Label styleClass="h2-dark" text="Nhật ký thao tác hệ thống (Chỉ đọc)"/>
+                <Label styleClass="caption" text="Lưu vết tự động toàn bộ thao tác quan trọng trên hệ thống"/>
+            </VBox>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Label graphicTextGap="6.0" styleClass="badge-neutral" text="Chỉ đọc">
+                <graphic>
+                    <StackPane maxHeight="13.0" maxWidth="13.0" minHeight="13.0" minWidth="13.0" prefHeight="13.0" prefWidth="13.0">
+                        <Group>
+                            <SVGPath content="M5 11h14a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2z M7 11V7a5 5 0 0 1 10 0v4"
+                                     scaleX="0.52" scaleY="0.52" styleClass="icon-svg, icon-svg-slate"/>
+                        </Group>
+                    </StackPane>
+                </graphic>
+            </Label>
+        </HBox>
+
+        <TableView fx:id="tblAuditLogs" minHeight="340.0" prefHeight="460.0" VBox.vgrow="ALWAYS">
+            <columns>
+                <TableColumn fx:id="colLogTime" minWidth="120.0" prefWidth="140.0" styleClass="center-col" text="THỜI ĐIỂM"/>
+                <TableColumn fx:id="colLogUser" minWidth="105.0" prefWidth="125.0" styleClass="text-col" text="NGƯỜI THỰC HIỆN"/>
+                <TableColumn fx:id="colLogAction" minWidth="95.0" prefWidth="115.0" styleClass="center-col" text="HÀNH ĐỘNG"/>
+                <TableColumn fx:id="colLogTarget" minWidth="120.0" prefWidth="145.0" styleClass="text-col" text="ĐỐI TƯỢNG"/>
+                <TableColumn fx:id="colLogDetail" minWidth="260.0" prefWidth="400.0" styleClass="text-col" text="GIÁ TRỊ SAU / LÝ DO"/>
+            </columns>
+            <columnResizePolicy>
+                <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+            </columnResizePolicy>
+        </TableView>
+
+        <HBox alignment="CENTER_LEFT" styleClass="table-card-footer">
+            <Label fx:id="lblAuditLogFooter" styleClass="caption" text="Hiển thị các bản ghi nhật ký gần nhất • Sắp xếp mới nhất trên cùng"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Label styleClass="caption" text="Nhật ký chỉ đọc — Bảo toàn dữ liệu đối soát"/>
+        </HBox>
+    </VBox>
+</VBox>

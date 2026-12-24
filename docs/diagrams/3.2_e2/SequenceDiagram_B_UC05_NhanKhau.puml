@@ -1,0 +1,122 @@
+@startuml
+autonumber
+title UC05 – Thêm / Sửa / Xóa nhân khẩu & Đổi chủ hộ
+
+actor "Thành viên BQT /\nTrưởng BQT" as BQT
+participant "NhanKhauView\n(.fxml)" as UI #F8FAFC
+participant "NhanKhauController" as Ctrl #F0FDF4
+participant "NhanKhauService" as Svc #EFF6FF
+participant "SessionManager" as Sess #FAF5FF
+participant "AuditLogService" as Audit #EFF6FF
+database "MySQL\n(nhan_khau, ho_khau,\nbien_dong_nhan_khau, audit_log)" as DB #FEFCE8
+
+== Thêm nhân khẩu ==
+BQT -> UI : Chọn hộ → "Thêm nhân khẩu", nhập thông tin & nhấn "Lưu"
+UI -> Ctrl : handleAddNhanKhau()
+Ctrl -> Ctrl : validateNhanKhauForm()\n(họ tên 2–100, ngaySinh <= today, CCCD ^\\d{12}$ nếu có)
+Ctrl -> Svc : saveNhanKhau(nhanKhau)
+Svc -> Sess : hasRole(...) – chặn THU_QUY
+Svc -> DB : SELECT trang_thai FROM ho_khau WHERE id=?
+alt Hộ không ở trạng thái DANG_O
+    Svc --> Ctrl : throw IllegalArgumentException("Hộ không còn ở trạng thái Đang ở")
+    Ctrl --> UI : Hiển thị lỗi
+else Hộ DANG_O
+    Svc -> DB : SELECT COUNT(*) FROM nhan_khau WHERE ho_khau_id=?\nAND quan_he_chu_ho='Chủ hộ' AND trang_thai<>'KHONG_CON_CU_TRU'
+    DB --> Svc : soChuHo
+    alt (soChuHo = 1 và quanHeChuHo = 'Chủ hộ') hoặc (soChuHo = 0 và quanHeChuHo <> 'Chủ hộ')
+        Svc --> Ctrl : throw IllegalArgumentException("Mỗi hộ phải có đúng 1 chủ hộ")
+        Ctrl --> UI : Hiển thị lỗi
+    else Hợp lệ
+        Svc -> DB : SELECT * FROM nhan_khau WHERE cccd=?
+        DB --> Svc : existingNK
+        alt existingNK != null && existingNK.trangThai != 'KHONG_CON_CU_TRU'
+            Svc --> Ctrl : throw IllegalArgumentException("Số CCCD đã tồn tại trong hệ thống")
+            Ctrl --> UI : Cảnh báo trùng CCCD
+        else existingNK != null && existingNK.trangThai == 'KHONG_CON_CU_TRU'\n(quay lại / chuyển hộ)
+            Svc -> DB : UPDATE nhan_khau SET ho_khau_id=?, ho_ten=?, quan_he_chu_ho=?,\ntrang_thai='THUONG_TRU' WHERE id=existingNK.id
+            Svc -> Sess : getCurrentUserId()
+            Sess --> Svc : userId
+            Svc -> Audit : log(userId, "UPDATE", "nhan_khau", existingNK.id, jsonTruoc, jsonSau,\n"Nhân khẩu quay lại / chuyển hộ")
+            Svc --> Ctrl : true
+        else Nhân khẩu mới hoàn toàn
+            Svc -> DB : INSERT INTO nhan_khau(...)
+            DB --> Svc : newNkId
+            Svc -> Audit : log(userId, "CREATE", "nhan_khau", newNkId, null, jsonSau, null)
+            Svc --> Ctrl : true
+        end
+        Ctrl --> UI : Cập nhật bảng nhân khẩu (số nhân khẩu của hộ tăng 1)
+    end
+end
+
+== Sửa nhân khẩu ==
+BQT -> UI : Chọn nhân khẩu, sửa thông tin & nhấn "Lưu"
+UI -> Ctrl : handleUpdateNhanKhau()
+Ctrl -> Ctrl : validateNhanKhauForm()
+Ctrl -> Svc : saveNhanKhau(nhanKhau) (nhanKhau.id > 0 → chế độ cập nhật)
+Svc -> DB : setAutoCommit(false)
+Svc -> DB : SELECT * FROM nhan_khau WHERE id=? (nhanKhauCu → jsonTruoc)
+alt Thay đổi vai trò "Chủ hộ" (gán cho người khác / đổi quan hệ của chủ hộ)
+    Svc --> Ctrl : throw IllegalStateException("Dùng chức năng Đổi chủ hộ") (rollback)
+    Ctrl --> UI : Mở luồng Đổi chủ hộ (handleChangeChuHo)
+else Không ảnh hưởng vai trò chủ hộ
+    Svc -> DB : SELECT id FROM nhan_khau WHERE cccd=? AND id<>?
+    alt CCCD trùng người khác
+        Svc --> Ctrl : throw IllegalArgumentException("Số CCCD đã tồn tại") (rollback)
+        Ctrl --> UI : Cảnh báo trùng CCCD
+    else Hợp lệ
+        Svc -> DB : UPDATE nhan_khau SET ho_ten=?, ngay_sinh=?, gioi_tinh=?, cccd=?, nghe_nghiep=? ... WHERE id=?
+        opt nhanKhauCu.quanHeChuHo == 'Chủ hộ' và nhanKhau.hoTen khác nhanKhauCu.hoTen
+            Svc -> DB : UPDATE ho_khau SET ten_chu_ho = nhanKhau.hoTen WHERE id = nhanKhau.hoKhauId
+            note right of DB : Cùng transaction với UPDATE nhan_khau: ho_khau.ten_chu_ho\nluôn trùng ho_ten của chủ hộ; lỗi một trong hai → rollback cả hai
+        end
+        Svc -> DB : COMMIT
+        Svc -> Audit : log(userId, "UPDATE", "nhan_khau", id, jsonTruoc, jsonSau, null)
+        opt Đã đồng bộ ten_chu_ho
+            Svc -> Audit : log(userId, "UPDATE", "ho_khau", hoKhauId,\n"{ten_chu_ho: cũ}", "{ten_chu_ho: mới}", "Đồng bộ tên chủ hộ khi sửa nhân khẩu")
+        end
+        Svc --> Ctrl : true
+        Ctrl --> UI : Cập nhật bảng nhân khẩu và tên chủ hộ của hộ
+    end
+end
+
+== Đổi chủ hộ ==
+BQT -> UI : "Đổi chủ hộ" → chọn chủ hộ mới + quan hệ mới của chủ hộ cũ
+UI -> Ctrl : handleChangeChuHo()
+Ctrl -> Svc : changeChuHo(hoKhauId, newChuHoId, quanHeChuHoCu)
+Svc -> DB : setAutoCommit(false)
+Svc -> DB : UPDATE nhan_khau SET quan_he_chu_ho=quanHeChuHoCu\nWHERE id=oldChuHoId  (Vợ/Chồng, Con, Bố/Mẹ, Khác)
+Svc -> DB : UPDATE nhan_khau SET quan_he_chu_ho='Chủ hộ'\nWHERE id=newChuHoId AND ho_khau_id=? AND trang_thai<>'KHONG_CON_CU_TRU'
+Svc -> DB : UPDATE ho_khau SET ten_chu_ho=(họ tên chủ hộ mới) WHERE id=?
+Svc -> DB : COMMIT
+Svc -> Audit : log(userId, "UPDATE", "ho_khau", hoKhauId, "{chu_ho: cũ}", "{chu_ho: mới}", "Đổi chủ hộ")
+Svc --> Ctrl : true
+Ctrl --> UI : Cập nhật danh sách nhân khẩu & chủ hộ
+
+== Xóa nhân khẩu ==
+BQT -> UI : Chọn nhân khẩu → "Xóa" → xác nhận
+UI -> Ctrl : handleDeleteNhanKhau()
+opt Nhân khẩu là Chủ hộ và hộ còn thành viên khác
+    Ctrl -> UI : Mở popup chọn chủ hộ mới (chonChuHoMoiDialog)
+    UI --> Ctrl : newChuHoId
+end
+Ctrl -> Svc : deleteNhanKhau(nhanKhauId, newChuHoId)
+alt Là chủ hộ, còn thành viên khác và newChuHoId == null
+    Svc --> Ctrl : throw IllegalStateException("Phải chỉ định chủ hộ mới")
+    Ctrl --> UI : Hiển thị lỗi
+else Hợp lệ
+    Svc -> DB : setAutoCommit(false)
+    opt newChuHoId != null
+        Svc -> Svc : changeChuHo(conn, hoKhauId, newChuHoId, "Khác") (cùng transaction)
+    end
+    Svc -> DB : SELECT EXISTS(bien_dong_nhan_khau WHERE nhan_khau_id=?)
+    alt Đã có lịch sử biến động
+        Svc -> DB : UPDATE nhan_khau SET trang_thai='KHONG_CON_CU_TRU' WHERE id=?
+    else Chưa có lịch sử
+        Svc -> DB : DELETE FROM nhan_khau WHERE id=?
+    end
+    Svc -> DB : COMMIT
+    Svc -> Audit : log(userId, "DELETE", "nhan_khau", nhanKhauId, jsonTruoc, jsonSau, null)
+    Svc --> Ctrl : true
+    Ctrl --> UI : Cập nhật danh sách (số nhân khẩu của hộ giảm 1)
+end
+@enduml

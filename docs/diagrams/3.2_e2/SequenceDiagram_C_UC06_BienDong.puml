@@ -1,0 +1,86 @@
+@startuml
+autonumber
+title UC06 – Ghi nhận biến động nhân khẩu, tạm trú, tạm vắng
+
+actor "Thành viên BQT /\nTrưởng BQT" as BQT
+participant "BienDongDialog\n(.fxml)" as UI #F8FAFC
+participant "NhanKhauController" as Ctrl #F0FDF4
+participant "NhanKhauService" as Svc #EFF6FF
+participant "SessionManager" as Sess #FAF5FF
+participant "AuditLogService" as Audit #EFF6FF
+database "MySQL\n(bien_dong_nhan_khau,\nnhan_khau, ho_khau, audit_log)" as DB #FEFCE8
+
+BQT -> UI : Chọn loại biến động, nhân khẩu (hoặc nhập người mới), hộ tiếp nhận,\ntu_ngay, den_ngay, noi_den_di, ly_do & nhấn "Xác nhận"
+UI -> Ctrl : handleRecordBienDong()
+Ctrl -> Ctrl : Kiểm tra trường bắt buộc & validateDateRange(tuNgay, denNgay)
+alt Thiếu trường hoặc denNgay < tuNgay
+    Ctrl --> UI : Báo lỗi "Ngày kết thúc phải lớn hơn hoặc bằng ngày bắt đầu"
+else Hợp lệ
+    alt loaiBienDong in ('SINH_MOI', 'CHUYEN_DEN') hoặc 'TAM_TRU' người chưa có trong hệ thống\n(chưa có nhan_khau_id → phải tạo hoặc liên kết nhan_khau trước)
+        Ctrl -> Svc : recordBienDongNhanKhauMoi(nhanKhau, bienDong)
+        note right of Svc : Controller KHÔNG gọi recordBienDong cho các trường hợp này vì\nbienDong.nhanKhauId chưa có (bien_dong_nhan_khau.nhan_khau_id NOT NULL)
+        Svc -> Svc : kiemTraNgay(tuNgay, denNgay); loaiBienDong ∈ {SINH_MOI, CHUYEN_DEN, TAM_TRU}
+        Svc -> DB : setAutoCommit(false)
+        Svc -> DB : SELECT trang_thai FROM ho_khau WHERE id=nhanKhau.hoKhauId (hộ tiếp nhận phải 'DANG_O')
+        Svc -> Svc : kiemTraQuyTacChuHo(conn, nhanKhau) (không thêm chủ hộ thứ hai)
+        alt nhanKhau.cccd == null (VD: SINH_MOI, trẻ chưa có CCCD)
+            Svc -> DB : INSERT INTO nhan_khau(ho_khau_id, ho_ten, ..., trang_thai)
+            DB --> Svc : nhanKhauId (getGeneratedKeys)
+        else nhanKhau.cccd != null
+            Svc -> DB : SELECT * FROM nhan_khau WHERE cccd=?
+            DB --> Svc : existingNK
+            alt existingNK == null (chưa từng có trong hệ thống)
+                Svc -> DB : INSERT INTO nhan_khau(...)
+                DB --> Svc : nhanKhauId (getGeneratedKeys)
+            else existingNK.trangThai == 'KHONG_CON_CU_TRU' (từng ở chung cư, nay quay lại / chuyển hộ)
+                Svc -> DB : UPDATE nhan_khau SET ho_khau_id=?, ho_ten=?, quan_he_chu_ho=?, trang_thai=? WHERE id=existingNK.id
+                note right of DB : Liên kết lại bản ghi cũ, giữ nguyên id (cccd UNIQUE,\nkhông tạo bản ghi mới) → lịch sử biến động liền mạch
+                Svc -> Svc : nhanKhauId = existingNK.id
+            else existingNK đang cư trú
+                Svc --> Ctrl : throw IllegalArgumentException("Số CCCD đã tồn tại trong hệ thống") (rollback)
+                Ctrl --> UI : Cảnh báo trùng CCCD
+            end
+        end
+        note over Svc : trang_thai của nhan_khau: SINH_MOI, CHUYEN_DEN → 'THUONG_TRU'; TAM_TRU → 'TAM_TRU'
+        Svc -> Svc : bienDong.nhanKhauId = nhanKhauId; bienDong.hoKhauId = nhanKhau.hoKhauId
+    else Nhân khẩu đã có (TAM_VANG, TAM_TRU, CHUYEN_DI, QUA_DOI)
+        opt CHUYEN_DI / QUA_DOI và nhân khẩu là Chủ hộ còn thành viên khác
+            Ctrl -> UI : Popup chọn chủ hộ mới & quan hệ mới của chủ hộ cũ
+            UI --> Ctrl : newChuHoId, quanHeChuHoCu
+            Ctrl -> Svc : changeChuHo(hoKhauId, newChuHoId, quanHeChuHoCu) (UC05)
+            Svc --> Ctrl : true
+        end
+        Ctrl -> Svc : recordBienDong(bienDong)
+        Svc -> Svc : kiemTraNgay(tuNgay, denNgay)
+        Svc -> DB : SELECT * FROM nhan_khau WHERE id=bienDong.nhanKhauId
+        alt nhanKhauId không hợp lệ / nhân khẩu không tồn tại, hoặc loaiBienDong là SINH_MOI / CHUYEN_DEN
+            Svc --> Ctrl : throw IllegalArgumentException("Nhân khẩu không tồn tại – dùng luồng tạo nhân khẩu mới")
+            Ctrl --> UI : Hiển thị lỗi
+        else Chủ hộ rời đi/qua đời, hộ còn thành viên khác mà chưa đổi chủ hộ
+            Svc --> Ctrl : throw IllegalStateException("Phải chỉ định chủ hộ mới")
+            Ctrl --> UI : Hiển thị lỗi
+        else Hợp lệ
+            Svc -> DB : setAutoCommit(false)
+            alt CHUYEN_DI / QUA_DOI
+                Svc -> DB : UPDATE nhan_khau SET trang_thai='KHONG_CON_CU_TRU' WHERE id=?
+                note right of DB : Không xóa nhân khẩu – giữ lịch sử phục vụ báo cáo
+            else TAM_VANG
+                Svc -> DB : UPDATE nhan_khau SET trang_thai='TAM_VANG' WHERE id=?
+            else TAM_TRU
+                Svc -> DB : UPDATE nhan_khau SET trang_thai='TAM_TRU' WHERE id=?
+            end
+        end
+    end
+    Svc -> Sess : getCurrentUserId()
+    Sess --> Svc : userId
+    Svc -> DB : INSERT INTO bien_dong_nhan_khau(..., nguoi_ghi_nhan_id=userId)
+    DB --> Svc : bienDongId
+    Svc -> DB : COMMIT
+    Svc -> Audit : log(userId, "CREATE", "bien_dong_nhan_khau", bienDongId,\njsonTruoc (trạng thái cũ), jsonSau, lyDo)
+    Svc --> Ctrl : true
+    Ctrl -> Svc : getLichSuBienDong(hoKhauId, null, null)
+    Svc --> Ctrl : List<BienDongNhanKhau> (ORDER BY tu_ngay DESC, created_at DESC)
+    Ctrl --> UI : Hiển thị lịch sử mới nhất lên đầu & báo thành công
+end
+note over Svc, DB : IllegalArgumentException / SQLException → rollback(); closeConnection(conn) trong finally
+@enduml

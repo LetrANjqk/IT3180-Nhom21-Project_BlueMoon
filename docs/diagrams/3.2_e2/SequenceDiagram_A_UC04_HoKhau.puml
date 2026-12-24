@@ -1,0 +1,84 @@
+@startuml
+autonumber
+title UC04 – Thêm / Sửa / Ngừng sử dụng hộ gia đình
+
+actor "Thành viên BQT /\nTrưởng BQT" as BQT
+participant "HoKhauView\n(.fxml)" as UI #F8FAFC
+participant "HoKhauController" as Ctrl #F0FDF4
+participant "HoKhauService" as Svc #EFF6FF
+participant "SessionManager" as Sess #FAF5FF
+participant "AuditLogService" as Audit #EFF6FF
+database "MySQL\n(ho_khau, nhan_khau, phieu_thu,\nnop_tien, bien_dong_nhan_khau, audit_log)" as DB #FEFCE8
+
+== Thêm hộ gia đình mới ==
+BQT -> UI : Nhập mã căn hộ, chủ hộ, diện tích, SĐT & nhấn "Lưu"
+UI -> Ctrl : handleAddHoKhau()
+Ctrl -> Ctrl : validateForm()\n(trường bắt buộc, dienTich = new BigDecimal(..) > 0, SĐT 10 số)
+alt Dữ liệu không hợp lệ
+    Ctrl --> UI : Hiển thị lỗi tại trường tương ứng
+else Dữ liệu hợp lệ
+    Ctrl -> Svc : addHoKhau(hoKhau)
+    Svc -> Sess : hasRole("TRUONG_BQT") || hasRole("THANH_VIEN_BQT")
+    Sess --> Svc : true (ngược lại ném SecurityException)
+    Svc -> Svc : isMaCanHoActive(maCanHo, null)
+    Svc -> DB : SELECT COUNT(*) FROM ho_khau\nWHERE ma_can_ho=? AND trang_thai='DANG_O'
+    DB --> Svc : count
+    alt count > 0 (mã căn hộ đang có hộ ở)
+        Svc --> Ctrl : throw IllegalArgumentException("Mã căn hộ đã có hộ đang ở")
+        Ctrl --> UI : Hiển thị thông báo lỗi
+    else Hợp lệ
+        Svc -> DB : INSERT INTO ho_khau(..., trang_thai='DANG_O')
+        DB --> Svc : newHoKhauId
+        Svc -> Sess : getCurrentUserId()
+        Sess --> Svc : userId
+        Svc -> Audit : log(userId, "CREATE", "ho_khau", newHoKhauId, null, jsonSau, null)
+        Audit -> DB : INSERT INTO audit_log(...)
+        Svc --> Ctrl : true
+        Ctrl --> UI : Cập nhật bảng & báo "Thêm hộ thành công"
+    end
+end
+
+== Sửa thông tin hộ gia đình ==
+BQT -> UI : Chọn hộ, sửa chủ hộ / diện tích / SĐT & nhấn "Lưu"
+UI -> Ctrl : handleUpdateHoKhau()
+Ctrl -> Ctrl : validateForm()
+Ctrl -> Svc : updateHoKhau(hoKhau)
+Svc -> DB : SELECT * FROM ho_khau WHERE id=? (giá trị cũ → jsonTruoc)
+DB --> Svc : hoKhauCu
+Svc -> Svc : isMaCanHoActive(maCanHo, hoKhau.id)
+alt Trùng mã căn hộ với hộ DANG_O khác
+    Svc --> Ctrl : throw IllegalArgumentException("Mã căn hộ đã có hộ đang ở")
+    Ctrl --> UI : Hiển thị thông báo lỗi
+else Hợp lệ
+    Svc -> DB : UPDATE ho_khau SET ma_can_ho=?, ten_chu_ho=?, dien_tich=?, so_dien_thoai=? WHERE id=?
+    note right of DB : Kỳ thu cũ không đổi vì phieu_thu lưu snapshot\ndien_tich_ap_dung; diện tích mới chỉ áp dụng kỳ lập sau
+    Svc -> Audit : log(userId, "UPDATE", "ho_khau", id, jsonTruoc, jsonSau, null)
+    Svc --> Ctrl : true
+    Ctrl --> UI : Cập nhật bảng
+end
+
+== Ngừng sử dụng / Xóa hộ gia đình ==
+BQT -> UI : Chọn hộ & nhấn "Xóa / Ngừng sử dụng" → xác nhận
+UI -> Ctrl : handleDeleteHoKhau()
+Ctrl -> Svc : deleteOrDeactivateHoKhau(hoKhauId)
+Svc -> DB : setAutoCommit(false)
+Svc -> DB : SELECT EXISTS(phieu_thu WHERE ho_khau_id=?)\nOR EXISTS(nop_tien WHERE ho_khau_id=?)\nOR EXISTS(bien_dong_nhan_khau WHERE ho_khau_id=?)
+note right of DB : nop_tien được kiểm tra riêng vì đóng góp tự nguyện\nkhông có phieu_thu (phieu_thu_id = NULL)
+DB --> Svc : daPhatSinh
+alt daPhatSinh = true
+    Svc -> DB : UPDATE ho_khau SET trang_thai='NGUNG_SU_DUNG' WHERE id=?
+    Svc -> DB : UPDATE nhan_khau SET trang_thai='KHONG_CON_CU_TRU'\nWHERE ho_khau_id=? AND trang_thai<>'KHONG_CON_CU_TRU'
+    Svc -> DB : COMMIT
+    Svc -> Audit : log(userId, "UPDATE", "ho_khau", hoKhauId, jsonTruoc, jsonSau,\n"Ngừng sử dụng thay cho xóa")
+    Svc --> Ctrl : true (ngừng sử dụng)
+    Ctrl --> UI : Báo "Hộ đã phát sinh dữ liệu → chuyển Ngừng sử dụng"
+else Hộ nhập nhầm, chưa phát sinh dữ liệu
+    Svc -> DB : DELETE FROM nhan_khau WHERE ho_khau_id=?
+    Svc -> DB : DELETE FROM ho_khau WHERE id=?
+    Svc -> DB : COMMIT
+    Svc -> Audit : log(userId, "DELETE", "ho_khau", hoKhauId, jsonTruoc, null, null)
+    Svc --> Ctrl : true (đã xóa)
+    Ctrl --> UI : Báo "Đã xóa hộ"
+end
+note over Svc, DB : Lỗi SQL → rollback(); closeConnection(conn) trong finally (MysqlConnection)
+@enduml
