@@ -556,6 +556,21 @@ public class MainLayoutController {
             hideNode(btnQuickDuyet);
             hideNode(lblAlertChoDuyet);
         }
+
+        Label lblAlertCount = (Label) ns.get("lblAlertCount");
+        if (lblAlertCount != null) {
+            int alertCount = 0;
+            if (SessionManager.hasRole(AuthService.ROLE_TRUONG_BQT)
+                    && !summary.getDsTaiKhoanChoDuyet().isEmpty()) {
+                alertCount++;
+            }
+            if (!chuaHt.isEmpty()) {
+                alertCount++;
+            }
+            lblAlertCount.setText(alertCount + " cảnh báo");
+            lblAlertCount.getStyleClass().setAll(alertCount == 0 ? "badge-success" : "badge-danger");
+        }
+        
         if (SessionManager.hasRole(AuthService.ROLE_THANH_VIEN_BQT)) {
             hideNode(btnQuickThuPhi);
         }

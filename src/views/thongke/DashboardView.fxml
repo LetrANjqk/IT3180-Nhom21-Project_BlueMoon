@@ -154,7 +154,7 @@
                     <Label styleClass="caption" text="Các đầu việc ưu tiên cho Ban Quản Trị"/>
                 </VBox>
                 <Region HBox.hgrow="ALWAYS"/>
-                <Label styleClass="badge-danger" text="2 cảnh báo"/>
+                <Label fx:id="lblAlertCount" styleClass="badge-danger" text="0 cảnh báo"/>
             </HBox>
 
             <Label fx:id="lblAlertChoDuyet" graphicTextGap="9.0" maxWidth="Infinity" styleClass="alert-warning" wrapText="true"

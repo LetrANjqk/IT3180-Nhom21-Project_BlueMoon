@@ -47,20 +47,20 @@
             <Tab fx:id="tabHoGiaDinh" text="Hộ gia đình">
                 <VBox spacing="14.0" style="-fx-padding: 14 0 0 0;">
                     <HBox alignment="BOTTOM_LEFT" spacing="10.0" styleClass="card">
-                        <VBox spacing="5.0" HBox.hgrow="ALWAYS">
-                            <Label styleClass="field-label" text="Từ khóa (Không phân biệt hoa thường / dấu tiếng Việt)"/>
+                        <VBox minWidth="190.0" spacing="5.0" HBox.hgrow="ALWAYS">
+                            <Label styleClass="field-label" text="Từ khóa (Mã căn hộ / Chủ hộ)"/>
                             <TextField fx:id="txtKeywordHoKhau" maxWidth="Infinity" onAction="#onSearchHoKhau"
                                        promptText="Ví dụ: Nguyễn Văn An / P0601..." styleClass="form-input"/>
                         </VBox>
-                        <VBox minWidth="125.0" prefWidth="140.0" spacing="5.0">
+                        <VBox minWidth="135.0" prefWidth="145.0" spacing="5.0">
                             <Label styleClass="field-label" text="Kỳ thu"/>
                             <ComboBox fx:id="cbKyThuHoKhau" maxWidth="Infinity" styleClass="form-input"/>
                         </VBox>
-                        <VBox minWidth="145.0" prefWidth="165.0" spacing="5.0">
+                        <VBox minWidth="155.0" prefWidth="170.0" spacing="5.0">
                             <Label styleClass="field-label" text="Khoản thu"/>
                             <ComboBox fx:id="cbKhoanThuHoKhau" maxWidth="Infinity" styleClass="form-input"/>
                         </VBox>
-                        <VBox minWidth="125.0" prefWidth="140.0" spacing="5.0">
+                        <VBox minWidth="145.0" prefWidth="155.0" spacing="5.0">
                             <Label styleClass="field-label" text="Trạng thái nộp"/>
                             <ComboBox fx:id="cbTrangThaiHoKhau" maxWidth="Infinity" styleClass="form-input"/>
                         </VBox>
@@ -221,20 +221,20 @@
             <Tab fx:id="tabPhieuThu" text="Phiếu thu / Biên lai">
                 <VBox spacing="14.0" style="-fx-padding: 14 0 0 0;">
                     <HBox alignment="BOTTOM_LEFT" spacing="10.0" styleClass="card">
-                        <VBox spacing="5.0" HBox.hgrow="ALWAYS">
-                            <Label styleClass="field-label" text="Từ khóa (Mã biên lai / Mã căn hộ / Người nộp)"/>
+                        <VBox minWidth="190.0" spacing="5.0" HBox.hgrow="ALWAYS">
+                            <Label styleClass="field-label" text="Từ khóa (Biên lai / Căn hộ / Người nộp)"/>
                             <TextField fx:id="txtKeywordBienLai" maxWidth="Infinity" onAction="#onSearchBienLai"
                                        promptText="Ví dụ: BL-202611-0015, P1804..." styleClass="form-input"/>
                         </VBox>
-                        <VBox minWidth="125.0" prefWidth="140.0" spacing="5.0">
+                        <VBox minWidth="135.0" prefWidth="145.0" spacing="5.0">
                             <Label styleClass="field-label" text="Kỳ thu"/>
                             <ComboBox fx:id="cbKyThuBienLai" maxWidth="Infinity" styleClass="form-input"/>
                         </VBox>
-                        <VBox minWidth="145.0" prefWidth="165.0" spacing="5.0">
+                        <VBox minWidth="155.0" prefWidth="170.0" spacing="5.0">
                             <Label styleClass="field-label" text="Khoản thu"/>
                             <ComboBox fx:id="cbKhoanThuBienLai" maxWidth="Infinity" styleClass="form-input"/>
                         </VBox>
-                        <VBox minWidth="125.0" prefWidth="140.0" spacing="5.0">
+                        <VBox minWidth="155.0" prefWidth="170.0" spacing="5.0">
                             <Label styleClass="field-label" text="Trạng thái biên lai"/>
                             <ComboBox fx:id="cbTrangThaiBienLai" maxWidth="Infinity" styleClass="form-input"/>
                         </VBox>
